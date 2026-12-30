@@ -20,7 +20,7 @@ Only manually approved configuration can be ingested. Version publication follow
 - Exact metric, dimensions, filter literals/operators and FK join relationships must agree with the validated plan. Unsupported functions, writes, CTEs, unions, locks and SELECT * are refused; approved COUNT(*) is permitted.
 - Aggregations reject fanout and unproven target uniqueness. Unsupported semantics produce clarification or a safe failure.
 - Approval binding includes exact owner/thread/turn/question/plan/SQL/scope; stale and altered requests fail. Extra frontend SQL fields are rejected.
-- Execution requires approval, repeats publication/physical schema/SQL checks and recompiles only the saved plan with bound values.
+- Execution requires approval, repeats publication/physical schema/SQL checks and recompiles only the saved plan with bound values. A shared PostgreSQL advisory transaction lock holds publication fixed until the reader query finishes; ingestion uses the matching exclusive lock.
 - A dedicated reader URL is used; an administrative URL fails role checks. The role must not be superuser, create roles/databases, bypass RLS, own business tables or hold business-table write grants. The transaction is explicitly read-only in addition to database grants.
 - Default timeout is 5 seconds, max returned rows 100 (configurable up to 1,000), SQL size 4,000 characters, response payload 1 MB. One extra row detects truncation. Decimal values remain exact strings; NULL and dates serialize safely.
 

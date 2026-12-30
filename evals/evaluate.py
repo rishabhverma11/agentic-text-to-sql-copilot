@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 
 from pathlib import Path
 from time import perf_counter
@@ -282,7 +283,7 @@ def run_evaluation():
     }
 
     final_report = {
-        "evaluation_date": "2026-12-30",
+        "evaluated_at_utc": datetime.now(timezone.utc).isoformat(),
         "scope": scope,
         "total_questions": len(dataset),
         "retrieval_summary": summary,

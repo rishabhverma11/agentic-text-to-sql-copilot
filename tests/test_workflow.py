@@ -1,5 +1,5 @@
 import sqlite3
-from contextlib import closing
+from contextlib import closing, nullcontext
 from uuid import uuid4
 import httpx
 import pytest
@@ -24,6 +24,7 @@ def app_client(monkeypatch, planning, context, knowledge):
     monkeypatch.setattr(nodes, "retrieve", lambda q, owner: context)
     monkeypatch.setattr(planning, "select_plan", lambda *a: PlanChoice(status="ready", metric_id=choose(knowledge, "retail.products", "AVG")))
     monkeypatch.setattr(approval, "checked_scope", lambda ctx: ctx["scope"])
+    monkeypatch.setattr(approval, "publication_guard", lambda state: nullcontext())
     monkeypatch.setattr(approval, "fetch_rule_chunks", planning.fetch_rule_chunks)
     calls = []
     def execute(state):

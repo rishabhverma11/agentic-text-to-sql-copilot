@@ -1,5 +1,7 @@
 """Human interrupt and independent checks immediately before reader execution."""
 from langgraph.types import interrupt
+from contextlib import contextmanager
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 import httpx
 
@@ -10,7 +12,17 @@ from agent.planner import build_catalog, build_plan
 from agent.execution import execute_approved, format_answer
 from agent.sql_validation import validate_sql
 from agent.observability import measured, event
-from rag.retrieval_store import checked_scope, fetch_rule_chunks
+from rag.retrieval_store import checked_scope, fetch_rule_chunks, engine as knowledge_engine
+
+
+@contextmanager
+def publication_guard(state):
+    # Ingestion takes the matching exclusive transaction lock. Keep publication
+    # fixed between the final knowledge check and completion of the reader query.
+    scope = state["sql_plan"]["scope"]
+    with knowledge_engine.begin() as connection:
+        connection.execute(text("SELECT pg_advisory_xact_lock_shared(hashtextextended(:scope,0))"), {"scope": f"{scope['tenant']}:{scope['group']}"})
+        yield
 
 
 def prepare_approval(state):
@@ -55,15 +67,16 @@ def execute_sql(state):
     try:
         if not state.get("approved") or state["approval_id"] != approval_fingerprint(state):
             raise ValueError("Approval is missing or stale.")
-        measured("pre_execution_validation", revalidate_plan, state)
-        previous = execution_receipt(state["approval_id"], state["owner"])
-        if previous is not None:
-            return {"result": previous, "status": "executed"}
-        # Durable claim is written before the query. A crash cannot replay it.
-        claim_execution(state["approval_id"], state["owner"])
-        result = measured("sql_execution", execute_approved, state)
-        save_execution(state["approval_id"], state["owner"], result)
-        return {"result": result, "status": "executed"}
+        with publication_guard(state):
+            measured("pre_execution_validation", revalidate_plan, state)
+            previous = execution_receipt(state["approval_id"], state["owner"])
+            if previous is not None:
+                return {"result": previous, "status": "executed"}
+            # Durable claim is written before the query. A crash cannot replay it.
+            claim_execution(state["approval_id"], state["owner"])
+            result = measured("sql_execution", execute_approved, state)
+            save_execution(state["approval_id"], state["owner"], result)
+            return {"result": result, "status": "executed"}
     except (ValueError, RuntimeError, SQLAlchemyError, httpx.HTTPError, KeyError, TypeError) as exc:
         event("execution_failure", error_type=type(exc).__name__)
         return {"result": None, "status": "execution_error", "message": "The approved query could not run safely. Check service readiness or submit a new question; this approval will not execute again."}

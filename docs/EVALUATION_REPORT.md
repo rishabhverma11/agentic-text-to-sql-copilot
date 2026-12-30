@@ -9,7 +9,7 @@ Windows, Python 3.12.10, existing pg8000 PostgreSQL connections, LangGraph 1.3.6
 | Check | Actual result |
 |---|---|
 | Baseline Pytest | Unavailable; no original tests directory. Pytest was installed in the project venv. |
-| Final deterministic + live PostgreSQL suite, model tests excluded | 53 passed, 6 deselected, 18.03 seconds (final run). |
+| Final deterministic + live PostgreSQL suite, model tests excluded | 54 passed, 6 deselected, 18.05 seconds (final run). |
 | Five real-model required questions | 5 passed, 43 deselected, 173.89 seconds for that run. |
 | Real follow-up and cross-conversation saved preference | 1 passed, 49 deselected, 156.00 seconds. This one test runs three real queries and checks actual results/selected definition. |
 | Default test run before final additions | 38 passed, 6 skipped (live PostgreSQL disabled), 6 deselected by explicit `not ollama` marker. Skipped/deselected are not passes. |
@@ -81,5 +81,7 @@ Timings in results.json are actual measured local observations, with concurrent 
 ## Coverage and remaining limitations
 
 Deterministic tests cover canonical IDs, missing-rule recovery, count versus record plans, physical dimensions, fanout, SQL attacks/plan disagreement, parameter binding, bounded repair, prompt/write refusal, model failure, owner isolation, browser-SQL rejection, stale/repeated approval, request replay, history bounds/reset, saved preference scope/removal, follow-up inputs and reopened SQLite checkpoints. Additional retrieval tests cover RRF/metrics, publication content, changed scope and reranker failure fallback.
+
+A live PostgreSQL test also proves the shared execution guard prevents the publisher's exclusive advisory lock from being acquired between final validation and execution. The Docker smoke checks real approval/execution with this guard enabled.
 
 No full browser automation, accessibility audit, concurrency/load benchmark, crash-at-every-instruction fault injection, enterprise identity, distributed deployment or tenant business-row RLS was performed. Human browser rehearsal, video recording and genuine historical session exports remain manual. Automated checks do not prove all natural-language semantics: unfamiliar dimension synonyms, complex SQL, multi-metric analysis and fanout queries remain constrained or unsupported. No skipped/unexecuted check is counted as passing.

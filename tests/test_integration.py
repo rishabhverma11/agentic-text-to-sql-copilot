@@ -86,6 +86,22 @@ def test_real_result_row_cap(monkeypatch):
     assert result["returned_row_count"] == 2 and len(result["rows"]) == 2 and result["truncated"]
 
 
+@pytest.mark.integration
+def test_publication_lock_prevents_check_execute_race():
+    import os
+    from agent.approval import publication_guard
+    from agent.settings import database_engine
+    scope = get_active_scope()
+    writer = database_engine(os.environ["KNOWLEDGE_WRITE_URL"])
+    try:
+        with publication_guard({"sql_plan":{"scope":scope}}):
+            with writer.begin() as connection:
+                acquired = connection.execute(text("SELECT pg_try_advisory_xact_lock(hashtextextended(:scope,0))"),{"scope":f"{scope['tenant']}:{scope['group']}"}).scalar()
+                assert acquired is False
+    finally:
+        writer.dispose()
+
+
 @pytest.mark.ollama
 @pytest.mark.parametrize("question,table,aggregation,groups,premium,trusted", CASES)
 def test_real_ollama_end_to_end(question,table,aggregation,groups,premium,trusted):
