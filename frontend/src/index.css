@@ -347,3 +347,15 @@ button:disabled {
     max-width: 95%;
   }
 }
+aside { overflow-y: auto; }
+aside .small { margin-top: 10px; }
+select { max-width: 100%; border-radius: 7px; padding: 10px; }
+.secondary-button { margin: 8px 0; }
+.approval-actions button { margin-right: 10px; }
+.reject-button { background: #9f3939; }
+.table-scroll { overflow-x: auto; max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 12px; }
+th, td { border: 1px solid #dce5df; padding: 9px 12px; text-align: left; white-space: nowrap; }
+th { background: #e5eee7; }
+.query-results { max-width: 100%; }
+@media (max-width: 700px) { aside { max-height: 38vh; } }

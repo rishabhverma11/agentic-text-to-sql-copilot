@@ -39,6 +39,9 @@ function historyToMessages(history) {
       sql: turn.response.sql,
       attempts: turn.response.sql_attempts,
       validationError: turn.response.validation_error,
+      approvalId: turn.response.approval_id,
+      turnId: turn.response.turn_id,
+      result: turn.response.result,
 
       resolvedQuestion:
         turn.resolved_question !== turn.question
@@ -64,6 +67,8 @@ export default function App() {
   const [preference, setPreference] = useState('');
 
   const [notice, setNotice] = useState('');
+  const [conversations, setConversations] = useState([]);
+  const pending = messages.at(-1)?.status === 'awaiting_approval';
 
 
   async function apiRequest(path, method = 'GET', body) {
@@ -134,7 +139,8 @@ export default function App() {
 
         {
           question: currentQuestion,
-          thread_id: threadId
+          thread_id: threadId,
+          turn_id: crypto.randomUUID()
         }
 
       );
@@ -171,7 +177,7 @@ export default function App() {
   }
 
 
-  async function loadHistory() {
+  async function loadHistory(selectedId = threadId) {
 
     if (!token.trim() || loading) {
       return;
@@ -182,11 +188,12 @@ export default function App() {
 
     try {
 
-      const [historyData, memoryData] = await Promise.all([
+      const [historyData, memoryData, conversationData] = await Promise.all([
 
-        apiRequest(`/api/history/${threadId}`),
+        apiRequest(`/api/history/${selectedId}`),
 
-        apiRequest('/api/memory')
+        apiRequest('/api/memory'),
+        apiRequest('/api/conversations')
 
       ]);
 
@@ -195,6 +202,9 @@ export default function App() {
       );
 
       setPreference(memoryData.revenue_basis);
+      setConversations(conversationData.conversations || []);
+      setThreadId(selectedId);
+      localStorage.setItem("ledgerai.thread", selectedId);
 
       setNotice('Conversation and preferences loaded.');
 
@@ -209,6 +219,40 @@ export default function App() {
     }
   }
 
+
+  async function decide(message, approved) {
+    if (loading) return;
+    setLoading(true);
+    setNotice('');
+    try {
+      const data = await apiRequest('/api/approval', 'POST', {
+        thread_id: threadId, turn_id: message.turnId,
+        approval_id: message.approvalId, approved
+      });
+      setMessages(historyToMessages(data.history || []));
+    } catch (error) {
+      setNotice(error.message + ' Use Load conversation to restore the saved state.');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function refreshConversations() {
+    try {
+      const data = await apiRequest('/api/conversations');
+      setConversations(data.conversations || []);
+      setNotice(data.conversations?.length ? 'Select a saved conversation.' : 'No saved conversations.');
+    } catch (error) { setNotice(error.message); }
+  }
+
+  async function resumeWorkflow() {
+    setLoading(true);
+    try {
+      const data = await apiRequest(`/api/resume/${threadId}`, 'POST');
+      setMessages(historyToMessages(data.history || []));
+    } catch (error) { setNotice(error.message); }
+    finally { setLoading(false); }
+  }
 
   async function updatePreference(value) {
 
@@ -314,7 +358,7 @@ export default function App() {
           type="password"
           value={token}
           disabled={loading}
-          onChange={e => setToken(e.target.value)}
+          onChange={e => { setToken(e.target.value); setMessages([]); setConversations([]); setPreference(''); }}
           placeholder="Access token"
         />
 
@@ -322,15 +366,19 @@ export default function App() {
         <button
           className="secondary-button"
           disabled={loading || !token.trim()}
-          onClick={loadHistory}
+          onClick={() => loadHistory()}
         >
           Load conversation
         </button>
 
 
+        <button className="secondary-button" disabled={loading || !token.trim()} onClick={refreshConversations}>Conversation history</button>
+        {conversations.length > 0 && <select aria-label="Saved conversations" value="" disabled={loading} onChange={e => loadHistory(e.target.value)}>
+          <option value="" disabled>Select conversation</option>
+          {conversations.map(c => <option value={c.thread_id} key={c.thread_id}>{c.title}</option>)}
+        </select>}
+        <button className="secondary-button" disabled={loading || !token.trim() || pending} onClick={resumeWorkflow}>Resume interrupted workflow</button>
         <hr />
-
-
         <h3>Long-term memory</h3>
 
         <label htmlFor="preference">
@@ -559,7 +607,7 @@ export default function App() {
               {/* Validated SQL */}
 
               {message.sql
-                && message.status === 'sql_validated'
+                && ['awaiting_approval', 'completed', 'rejected', 'execution_error', 'sql_validated'].includes(message.status)
                 && (
 
                 <div className="sql-preview">
@@ -588,15 +636,25 @@ export default function App() {
                     Generation attempts: {message.attempts}
                   </p>
 
-                  <p className="small">
-                    SQL has not been executed.
-                  </p>
+                  {message.status === 'awaiting_approval' && index === messages.length - 1 && <div className="approval-actions">
+                    <p>This query will run only after your approval.</p>
+                    <button disabled={loading} onClick={() => decide(message, true)}>Approve and run</button>
+                    <button className="reject-button" disabled={loading} onClick={() => decide(message, false)}>Reject</button>
+                  </div>}
 
                 </div>
 
               )}
 
 
+              {message.result && <div className="query-results">
+                <strong>Query results</strong>
+                <p className="small">{message.result.returned_row_count} rows returned ? {message.result.duration_ms} ms{message.result.truncated ? ' ? Results truncated' : ''}</p>
+                <div className="table-scroll"><table>
+                  <thead><tr>{message.result.columns.map((column, i) => <th key={i}>{column}</th>)}</tr></thead>
+                  <tbody>{message.result.rows.map((row, i) => <tr key={i}>{row.map((value, j) => <td key={j}>{value === null ? 'NULL' : String(value)}</td>)}</tr>)}</tbody>
+                </table></div>
+              </div>}
               {message.validationError && (
 
                 <div className="validation-error">
@@ -624,7 +682,7 @@ export default function App() {
 
               <span className="spinner" />
 
-              Processing request...
+              Running the workflow: resolving context, retrieving knowledge and checking the query...
 
             </div>
 
@@ -640,14 +698,14 @@ export default function App() {
             onChange={e => setQuestion(e.target.value)}
             placeholder="Ask your retail database..."
             maxLength={2000}
-            disabled={loading}
+            disabled={loading || pending}
           />
 
           <button
             disabled={
               loading ||
               !token.trim() ||
-              !question.trim()
+              !question.trim() || pending
             }
           >
             {loading ? 'Processing...' : 'Send'}
