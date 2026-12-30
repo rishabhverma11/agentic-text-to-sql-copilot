@@ -1,0 +1,87 @@
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.0-pg16
+    environment:
+      POSTGRES_DB: ledger
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      LEDGER_READER_PASSWORD: ${LEDGER_READER_PASSWORD:?Set LEDGER_READER_PASSWORD}
+      LEDGER_INGEST_PASSWORD: ${LEDGER_INGEST_PASSWORD:?Set LEDGER_INGEST_PASSWORD}
+      LEDGER_SEARCH_PASSWORD: ${LEDGER_SEARCH_PASSWORD:?Set LEDGER_SEARCH_PASSWORD}
+    ports:
+      - "127.0.0.1:15432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/00-roles.sh:/docker-entrypoint-initdb.d/00-roles.sh:ro
+      - ./init.sql:/docker-entrypoint-initdb.d/10-retail.sql:ro
+      - ./knowledge_schema.sql:/docker-entrypoint-initdb.d/20-knowledge.sql:ro
+      - ./sparse_schema.sql:/docker-entrypoint-initdb.d/30-active-version.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ledger"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  backend:
+    build: .
+    environment:
+      SOURCE_DATABASE_URL: postgresql+psycopg://ledger_reader:${LEDGER_READER_PASSWORD}@postgres:5432/ledger
+      EXECUTION_DATABASE_URL: postgresql+psycopg://ledger_reader:${LEDGER_READER_PASSWORD}@postgres:5432/ledger
+      KNOWLEDGE_READ_URL: postgresql+psycopg://ledger_search:${LEDGER_SEARCH_PASSWORD}@postgres:5432/ledger
+      LEDGER_APP_TOKEN: ${LEDGER_APP_TOKEN:?Set LEDGER_APP_TOKEN}
+      LEDGER_TENANT: ${LEDGER_TENANT:-retail_demo}
+      LEDGER_ACCESS_GROUP: ${LEDGER_ACCESS_GROUP:-analyst}
+      LEDGER_USER_ID: ${LEDGER_USER_ID:-local_analyst}
+      OLLAMA_URL: http://host.docker.internal:11434
+      AGENT_MODEL: ${AGENT_MODEL:-qwen2.5:7b}
+      EMBED_MODEL: ${EMBED_MODEL:-nomic-embed-text:latest}
+      RAG_RERANK: ${RAG_RERANK:-false}
+      RERANK_MODEL: ${RERANK_MODEL:-qwen2.5:7b}
+      LEDGER_MAX_ROWS: ${LEDGER_MAX_ROWS:-100}
+      LEDGER_QUERY_TIMEOUT_MS: ${LEDGER_QUERY_TIMEOUT_MS:-5000}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - checkpoint_data:/app/data/agent_memory
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+
+  ingest:
+    build: .
+    profiles: ["tools"]
+    environment:
+      SOURCE_DATABASE_URL: postgresql+psycopg://ledger_reader:${LEDGER_READER_PASSWORD}@postgres:5432/ledger
+      KNOWLEDGE_WRITE_URL: postgresql+psycopg://ledger_ingest:${LEDGER_INGEST_PASSWORD}@postgres:5432/ledger
+      KNOWLEDGE_READ_URL: postgresql+psycopg://ledger_search:${LEDGER_SEARCH_PASSWORD}@postgres:5432/ledger
+      LEDGER_TENANT: ${LEDGER_TENANT:-retail_demo}
+      LEDGER_ACCESS_GROUP: ${LEDGER_ACCESS_GROUP:-analyst}
+      OLLAMA_URL: http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command: ["python", "-c", "from rag.ingest_dense import ingest_dense; from rag.ingest_sparse import ingest_sparse; ingest_sparse(ingest_dense())"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+
+volumes:
+  postgres_data:
+  checkpoint_data:
