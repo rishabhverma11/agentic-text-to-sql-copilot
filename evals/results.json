@@ -1,0 +1,1054 @@
+{
+  "scope": {
+    "tenant": "retail_demo",
+    "group": "analyst",
+    "version": "e1ea1a7eeee9200c2e147cc5e03f1eb68edf45d3109fe63fc8f7c774c5afd416"
+  },
+  "total_questions": 10,
+  "retrieval_summary": {
+    "dense": {
+      "precision_at_5": 0.46,
+      "recall_at_5": 0.7,
+      "mrr_at_5": 0.95,
+      "ndcg_at_5": 0.7397670217001391,
+      "avg_latency_ms": 2198.2369599863887
+    },
+    "sparse": {
+      "precision_at_5": 0.30000000000000004,
+      "recall_at_5": 0.4833333333333333,
+      "mrr_at_5": 0.7833333333333333,
+      "ndcg_at_5": 0.5164409239022103,
+      "avg_latency_ms": 1264.8132199887186
+    },
+    "rrf": {
+      "precision_at_5": 0.46,
+      "recall_at_5": 0.7083333333333333,
+      "mrr_at_5": 0.9,
+      "ndcg_at_5": 0.69615283070571,
+      "avg_latency_ms": 2209.6259599085897
+    },
+    "rrf_rerank": {
+      "precision_at_5": 0.46,
+      "recall_at_5": 0.7083333333333333,
+      "mrr_at_5": 0.9,
+      "ndcg_at_5": 0.69615283070571,
+      "avg_latency_ms": 2238.5738198645413
+    }
+  },
+  "schema_summary": {
+    "table_precision": 0.6166666666666667,
+    "table_recall": 0.975,
+    "table_exact_match_rate": 0.2,
+    "join_exact_match_rate": 0.2
+  },
+  "rerank_methods": {
+    "rrf_only": 10
+  },
+  "details": [
+    {
+      "question_id": "Q01",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 1.0,
+          "latency_ms": 9533.931999932975,
+          "retrieved_documents": [
+            "glossary:retail_customers_m1",
+            "semantic:retail_customers_m1",
+            "schema:retail.customers",
+            "semantic:premium_customer",
+            "semantic:retail_orders_m2_f2"
+          ],
+          "missing_documents": []
+        },
+        "sparse": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7653606369886217,
+          "latency_ms": 738.0782999098301,
+          "retrieved_documents": [
+            "glossary:retail_customers_m1",
+            "semantic:retail_customers_m1",
+            "glossary:calendar_quarter",
+            "schema:retail.orders"
+          ],
+          "missing_documents": [
+            "schema:retail.customers"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.9469024295259745,
+          "latency_ms": 9535.472000017762,
+          "retrieved_documents": [
+            "glossary:retail_customers_m1",
+            "semantic:retail_customers_m1",
+            "schema:retail.orders",
+            "glossary:calendar_quarter",
+            "schema:retail.customers"
+          ],
+          "missing_documents": []
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.9469024295259745,
+          "latency_ms": 9552.914500236511,
+          "retrieved_documents": [
+            "glossary:retail_customers_m1",
+            "semantic:retail_customers_m1",
+            "schema:retail.orders",
+            "glossary:calendar_quarter",
+            "schema:retail.customers"
+          ],
+          "missing_documents": []
+        }
+      },
+      "schema": {
+        "table_precision": 0.5,
+        "table_recall": 1.0,
+        "table_exact_match": false,
+        "join_exact_match": false,
+        "actual_tables": [
+          "retail.customers",
+          "retail.orders"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.orders",
+            "from_columns": [
+              "customer_id"
+            ],
+            "to_table": "retail.customers",
+            "to_columns": [
+              "customer_id"
+            ]
+          }
+        ],
+        "latency_ms": 31.164399813860655
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q02",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7039180890341347,
+          "latency_ms": 1664.5375001244247,
+          "retrieved_documents": [
+            "glossary:retail_orders_m2_f2",
+            "glossary:completed_order_count",
+            "semantic:retail_orders_m2_f2",
+            "semantic:completed_order_count",
+            "glossary:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.orders"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7039180890341347,
+          "latency_ms": 1622.2918001003563,
+          "retrieved_documents": [
+            "glossary:retail_orders_m2_f2",
+            "glossary:completed_order_count",
+            "semantic:retail_orders_m2_f2",
+            "glossary:retail_customers_m1",
+            "glossary:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.orders"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7039180890341347,
+          "latency_ms": 1665.6187996268272,
+          "retrieved_documents": [
+            "glossary:retail_orders_m2_f2",
+            "glossary:completed_order_count",
+            "semantic:retail_orders_m2_f2",
+            "glossary:retail_orders_m3",
+            "glossary:retail_customers_m1"
+          ],
+          "missing_documents": [
+            "schema:retail.orders"
+          ]
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7039180890341347,
+          "latency_ms": 1674.6360999532044,
+          "retrieved_documents": [
+            "glossary:retail_orders_m2_f2",
+            "glossary:completed_order_count",
+            "semantic:retail_orders_m2_f2",
+            "glossary:retail_orders_m3",
+            "glossary:retail_customers_m1"
+          ],
+          "missing_documents": [
+            "schema:retail.orders"
+          ]
+        }
+      },
+      "schema": {
+        "table_precision": 0.5,
+        "table_recall": 1.0,
+        "table_exact_match": false,
+        "join_exact_match": false,
+        "actual_tables": [
+          "retail.customers",
+          "retail.orders"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.orders",
+            "from_columns": [
+              "customer_id"
+            ],
+            "to_table": "retail.customers",
+            "to_columns": [
+              "customer_id"
+            ]
+          }
+        ],
+        "latency_ms": 10.528899729251862
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q03",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7039180890341347,
+          "latency_ms": 1243.3547000400722,
+          "retrieved_documents": [
+            "glossary:retail_orders_m3",
+            "glossary:retail_order_items_m3",
+            "semantic:retail_orders_m3",
+            "semantic:retail_order_items_m3",
+            "semantic:retail_order_items_m2"
+          ],
+          "missing_documents": [
+            "schema:retail.orders"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 0.5,
+          "ndcg_at_k": 0.4776237035032179,
+          "latency_ms": 1194.541099946946,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m3",
+            "glossary:retail_orders_m3",
+            "glossary:completed_order_count",
+            "glossary:retail_order_items_m2",
+            "semantic:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.orders"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 0.5,
+          "ndcg_at_k": 0.5307212739772434,
+          "latency_ms": 1245.1093993149698,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m3",
+            "glossary:retail_orders_m3",
+            "semantic:retail_orders_m3",
+            "glossary:retail_order_items_m2",
+            "semantic:retail_order_items_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.orders"
+          ]
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 0.5,
+          "ndcg_at_k": 0.5307212739772434,
+          "latency_ms": 1253.9792992174625,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m3",
+            "glossary:retail_orders_m3",
+            "semantic:retail_orders_m3",
+            "glossary:retail_order_items_m2",
+            "semantic:retail_order_items_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.orders"
+          ]
+        }
+      },
+      "schema": {
+        "table_precision": 0.5,
+        "table_recall": 1.0,
+        "table_exact_match": false,
+        "join_exact_match": false,
+        "actual_tables": [
+          "retail.order_items",
+          "retail.orders"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.order_items",
+            "from_columns": [
+              "order_id"
+            ],
+            "to_table": "retail.orders",
+            "to_columns": [
+              "order_id"
+            ]
+          }
+        ],
+        "latency_ms": 8.185900282114744
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q04",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7653606369886217,
+          "latency_ms": 1124.5275000110269,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "semantic:retail_order_items_m2",
+            "semantic:retail_order_items_m3",
+            "glossary:retail_order_items_m3",
+            "semantic:completed_order_count"
+          ],
+          "missing_documents": [
+            "schema:retail.order_items"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.2,
+          "recall_at_k": 0.3333333333333333,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.46927872602275644,
+          "latency_ms": 1092.5249001011252,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "glossary:retail_order_items_m3",
+            "glossary:completed_order_count",
+            "glossary:retail_customers_m1",
+            "semantic:retail_order_items_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.order_items",
+            "semantic:retail_order_items_m2"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7039180890341347,
+          "latency_ms": 1125.302200205624,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "glossary:retail_order_items_m3",
+            "semantic:retail_order_items_m2",
+            "semantic:retail_order_items_m3",
+            "glossary:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.order_items"
+          ]
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7039180890341347,
+          "latency_ms": 1142.4957001581788,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "glossary:retail_order_items_m3",
+            "semantic:retail_order_items_m2",
+            "semantic:retail_order_items_m3",
+            "glossary:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.order_items"
+          ]
+        }
+      },
+      "schema": {
+        "table_precision": 0.5,
+        "table_recall": 1.0,
+        "table_exact_match": false,
+        "join_exact_match": false,
+        "actual_tables": [
+          "retail.order_items",
+          "retail.orders"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.order_items",
+            "from_columns": [
+              "order_id"
+            ],
+            "to_table": "retail.orders",
+            "to_columns": [
+              "order_id"
+            ]
+          }
+        ],
+        "latency_ms": 11.195899918675423
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q05",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7653606369886217,
+          "latency_ms": 1273.7517999485135,
+          "retrieved_documents": [
+            "glossary:retail_products_m3",
+            "semantic:retail_products_m3",
+            "glossary:retail_order_items_m3",
+            "glossary:retail_orders_m3",
+            "semantic:retail_order_items_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.products"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7653606369886217,
+          "latency_ms": 1251.1319001205266,
+          "retrieved_documents": [
+            "glossary:retail_products_m3",
+            "semantic:retail_products_m3",
+            "glossary:retail_order_items_m3",
+            "glossary:premium_customer",
+            "glossary:completed_order_count"
+          ],
+          "missing_documents": [
+            "schema:retail.products"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.9469024295259745,
+          "latency_ms": 1274.6351999230683,
+          "retrieved_documents": [
+            "glossary:retail_products_m3",
+            "semantic:retail_products_m3",
+            "glossary:retail_order_items_m3",
+            "glossary:retail_orders_m3",
+            "schema:retail.products"
+          ],
+          "missing_documents": []
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 1.0,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.9469024295259745,
+          "latency_ms": 1288.5447996668518,
+          "retrieved_documents": [
+            "glossary:retail_products_m3",
+            "semantic:retail_products_m3",
+            "glossary:retail_order_items_m3",
+            "glossary:retail_orders_m3",
+            "schema:retail.products"
+          ],
+          "missing_documents": []
+        }
+      },
+      "schema": {
+        "table_precision": 0.3333333333333333,
+        "table_recall": 1.0,
+        "table_exact_match": false,
+        "join_exact_match": false,
+        "actual_tables": [
+          "retail.order_items",
+          "retail.orders",
+          "retail.products"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.order_items",
+            "from_columns": [
+              "order_id"
+            ],
+            "to_table": "retail.orders",
+            "to_columns": [
+              "order_id"
+            ]
+          },
+          {
+            "from_table": "retail.order_items",
+            "from_columns": [
+              "product_id"
+            ],
+            "to_table": "retail.products",
+            "to_columns": [
+              "product_id"
+            ]
+          }
+        ],
+        "latency_ms": 21.285600028932095
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q06",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7039180890341347,
+          "latency_ms": 1406.3887000083923,
+          "retrieved_documents": [
+            "glossary:retail_payments_m2_f1",
+            "glossary:retail_payments_m3_f1",
+            "semantic:retail_payments_m2_f1",
+            "semantic:retail_payments_m3_f1",
+            "glossary:retail_customers_m1"
+          ],
+          "missing_documents": [
+            "schema:retail.payments"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7653606369886217,
+          "latency_ms": 1406.0494997538626,
+          "retrieved_documents": [
+            "glossary:retail_payments_m2_f1",
+            "semantic:retail_payments_m2_f1",
+            "glossary:retail_customers_m1",
+            "glossary:retail_payments_m3_f1",
+            "glossary:retail_orders_m2_f2"
+          ],
+          "missing_documents": [
+            "schema:retail.payments"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7653606369886217,
+          "latency_ms": 1409.2167001217604,
+          "retrieved_documents": [
+            "glossary:retail_payments_m2_f1",
+            "semantic:retail_payments_m2_f1",
+            "glossary:retail_payments_m3_f1",
+            "glossary:retail_customers_m1",
+            "semantic:retail_payments_m3_f1"
+          ],
+          "missing_documents": [
+            "schema:retail.payments"
+          ]
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7653606369886217,
+          "latency_ms": 1425.4951002076268,
+          "retrieved_documents": [
+            "glossary:retail_payments_m2_f1",
+            "semantic:retail_payments_m2_f1",
+            "glossary:retail_payments_m3_f1",
+            "glossary:retail_customers_m1",
+            "semantic:retail_payments_m3_f1"
+          ],
+          "missing_documents": [
+            "schema:retail.payments"
+          ]
+        }
+      },
+      "schema": {
+        "table_precision": 0.3333333333333333,
+        "table_recall": 1.0,
+        "table_exact_match": false,
+        "join_exact_match": false,
+        "actual_tables": [
+          "retail.customers",
+          "retail.orders",
+          "retail.payments"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.payments",
+            "from_columns": [
+              "order_id"
+            ],
+            "to_table": "retail.orders",
+            "to_columns": [
+              "order_id"
+            ]
+          },
+          {
+            "from_table": "retail.orders",
+            "from_columns": [
+              "customer_id"
+            ],
+            "to_table": "retail.customers",
+            "to_columns": [
+              "customer_id"
+            ]
+          }
+        ],
+        "latency_ms": 13.721199706196785
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q07",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7653606369886217,
+          "latency_ms": 1441.4085000753403,
+          "retrieved_documents": [
+            "glossary:retail_payments_m3_f1",
+            "semantic:retail_payments_m3_f1",
+            "glossary:retail_payments_m2_f1",
+            "semantic:retail_payments_m2_f1",
+            "glossary:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.payments"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 0.3333333333333333,
+          "ndcg_at_k": 0.4367467095119258,
+          "latency_ms": 1530.9476000256836,
+          "retrieved_documents": [
+            "glossary:retail_payments_m2_f1",
+            "semantic:retail_payments_m2_f1",
+            "glossary:retail_payments_m3_f1",
+            "semantic:retail_payments_m3_f1",
+            "glossary:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.payments"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.6713860725233041,
+          "latency_ms": 1538.0121003836393,
+          "retrieved_documents": [
+            "glossary:retail_payments_m3_f1",
+            "glossary:retail_payments_m2_f1",
+            "semantic:retail_payments_m2_f1",
+            "semantic:retail_payments_m3_f1",
+            "glossary:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.payments"
+          ]
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.6666666666666666,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.6713860725233041,
+          "latency_ms": 1565.4221000149846,
+          "retrieved_documents": [
+            "glossary:retail_payments_m3_f1",
+            "glossary:retail_payments_m2_f1",
+            "semantic:retail_payments_m2_f1",
+            "semantic:retail_payments_m3_f1",
+            "glossary:retail_orders_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.payments"
+          ]
+        }
+      },
+      "schema": {
+        "table_precision": 0.5,
+        "table_recall": 1.0,
+        "table_exact_match": false,
+        "join_exact_match": false,
+        "actual_tables": [
+          "retail.orders",
+          "retail.payments"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.payments",
+            "from_columns": [
+              "order_id"
+            ],
+            "to_table": "retail.orders",
+            "to_columns": [
+              "order_id"
+            ]
+          }
+        ],
+        "latency_ms": 11.630500201135874
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q08",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 0.75,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.787702056960637,
+          "latency_ms": 1599.5922996662557,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "semantic:retail_order_items_m2",
+            "glossary:retail_order_items_m3",
+            "semantic:retail_order_items_m3",
+            "schema:retail.order_items"
+          ],
+          "missing_documents": [
+            "schema:retail.products"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.2,
+          "recall_at_k": 0.25,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.3903800499921017,
+          "latency_ms": 1410.415899939835,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "glossary:retail_order_items_m3",
+            "glossary:completed_order_count",
+            "glossary:retail_customers_m1",
+            "semantic:retail_order_items_m3"
+          ],
+          "missing_documents": [
+            "schema:retail.order_items",
+            "schema:retail.products",
+            "semantic:retail_order_items_m2"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 0.75,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7365896932159578,
+          "latency_ms": 1601.9642995670438,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "glossary:retail_order_items_m3",
+            "semantic:retail_order_items_m2",
+            "semantic:retail_order_items_m3",
+            "schema:retail.products"
+          ],
+          "missing_documents": [
+            "schema:retail.order_items"
+          ]
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 0.75,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.7365896932159578,
+          "latency_ms": 1728.957699611783,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "glossary:retail_order_items_m3",
+            "semantic:retail_order_items_m2",
+            "semantic:retail_order_items_m3",
+            "schema:retail.products"
+          ],
+          "missing_documents": [
+            "schema:retail.order_items"
+          ]
+        }
+      },
+      "schema": {
+        "table_precision": 1.0,
+        "table_recall": 1.0,
+        "table_exact_match": true,
+        "join_exact_match": true,
+        "actual_tables": [
+          "retail.order_items",
+          "retail.products"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.order_items",
+            "from_columns": [
+              "product_id"
+            ],
+            "to_table": "retail.products",
+            "to_columns": [
+              "product_id"
+            ]
+          }
+        ],
+        "latency_ms": 37.70009987056255
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q09",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.6,
+          "recall_at_k": 0.75,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.787702056960637,
+          "latency_ms": 1307.982100173831,
+          "retrieved_documents": [
+            "schema:retail.order_items",
+            "schema:retail.orders",
+            "semantic:completed_order_count",
+            "semantic:retail_order_items_m3",
+            "schema:retail.products"
+          ],
+          "missing_documents": [
+            "schema:retail.customers"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.0,
+          "recall_at_k": 0.0,
+          "rr_at_k": 0,
+          "ndcg_at_k": 0.0,
+          "latency_ms": 1255.310300271958,
+          "retrieved_documents": [
+            "glossary:retail_order_items_m2",
+            "semantic:retail_order_items_m2",
+            "glossary:customer_city",
+            "glossary:premium_customer",
+            "glossary:retail_customers_m1"
+          ],
+          "missing_documents": [
+            "schema:retail.customers",
+            "schema:retail.order_items",
+            "schema:retail.orders",
+            "schema:retail.products"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.5,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.5413996682199069,
+          "latency_ms": 1310.812700074166,
+          "retrieved_documents": [
+            "schema:retail.order_items",
+            "semantic:retail_order_items_m2",
+            "semantic:premium_customer",
+            "glossary:retail_order_items_m2",
+            "schema:retail.orders"
+          ],
+          "missing_documents": [
+            "schema:retail.customers",
+            "schema:retail.products"
+          ]
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.5,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.5413996682199069,
+          "latency_ms": 1332.5700000859797,
+          "retrieved_documents": [
+            "schema:retail.order_items",
+            "semantic:retail_order_items_m2",
+            "semantic:premium_customer",
+            "glossary:retail_order_items_m2",
+            "schema:retail.orders"
+          ],
+          "missing_documents": [
+            "schema:retail.customers",
+            "schema:retail.products"
+          ]
+        }
+      },
+      "schema": {
+        "table_precision": 1.0,
+        "table_recall": 0.75,
+        "table_exact_match": false,
+        "join_exact_match": false,
+        "actual_tables": [
+          "retail.customers",
+          "retail.order_items",
+          "retail.orders"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.order_items",
+            "from_columns": [
+              "order_id"
+            ],
+            "to_table": "retail.orders",
+            "to_columns": [
+              "order_id"
+            ]
+          },
+          {
+            "from_table": "retail.orders",
+            "from_columns": [
+              "customer_id"
+            ],
+            "to_table": "retail.customers",
+            "to_columns": [
+              "customer_id"
+            ]
+          }
+        ],
+        "latency_ms": 14.930199831724167
+      },
+      "rerank_method": "rrf_only"
+    },
+    {
+      "question_id": "Q10",
+      "strategies": {
+        "dense": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.5,
+          "rr_at_k": 0.5,
+          "ndcg_at_k": 0.4144299250118475,
+          "latency_ms": 1386.8944998830557,
+          "retrieved_documents": [
+            "glossary:customer_city",
+            "semantic:retail_orders_m2_f2",
+            "semantic:completed_order_count",
+            "glossary:retail_orders_m2_f2",
+            "glossary:completed_order_count"
+          ],
+          "missing_documents": [
+            "schema:retail.customers",
+            "schema:retail.orders"
+          ]
+        },
+        "sparse": {
+          "precision_at_k": 0.2,
+          "recall_at_k": 0.25,
+          "rr_at_k": 1.0,
+          "ndcg_at_k": 0.3903800499921017,
+          "latency_ms": 1146.8408997170627,
+          "retrieved_documents": [
+            "glossary:retail_orders_m2_f2",
+            "glossary:completed_order_count",
+            "glossary:customer_city",
+            "glossary:premium_customer",
+            "glossary:retail_customers_m1"
+          ],
+          "missing_documents": [
+            "schema:retail.customers",
+            "schema:retail.orders",
+            "semantic:retail_orders_m2_f2"
+          ]
+        },
+        "rrf": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.5,
+          "rr_at_k": 0.5,
+          "ndcg_at_k": 0.4144299250118475,
+          "latency_ms": 1390.116199851036,
+          "retrieved_documents": [
+            "glossary:customer_city",
+            "glossary:retail_orders_m2_f2",
+            "glossary:completed_order_count",
+            "semantic:retail_orders_m2_f2",
+            "glossary:retail_customers_m1"
+          ],
+          "missing_documents": [
+            "schema:retail.customers",
+            "schema:retail.orders"
+          ]
+        },
+        "rrf_rerank": {
+          "precision_at_k": 0.4,
+          "recall_at_k": 0.5,
+          "rr_at_k": 0.5,
+          "ndcg_at_k": 0.4144299250118475,
+          "latency_ms": 1420.72289949283,
+          "retrieved_documents": [
+            "glossary:customer_city",
+            "glossary:retail_orders_m2_f2",
+            "glossary:completed_order_count",
+            "semantic:retail_orders_m2_f2",
+            "glossary:retail_customers_m1"
+          ],
+          "missing_documents": [
+            "schema:retail.customers",
+            "schema:retail.orders"
+          ]
+        }
+      },
+      "schema": {
+        "table_precision": 1.0,
+        "table_recall": 1.0,
+        "table_exact_match": true,
+        "join_exact_match": true,
+        "actual_tables": [
+          "retail.customers",
+          "retail.orders"
+        ],
+        "actual_joins": [
+          {
+            "from_table": "retail.orders",
+            "from_columns": [
+              "customer_id"
+            ],
+            "to_table": "retail.customers",
+            "to_columns": [
+              "customer_id"
+            ]
+          }
+        ],
+        "latency_ms": 26.879299897700548
+      },
+      "rerank_method": "rrf_only"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+[
+  {
+    "id": "Q01",
+    "question": "How many customers are registered?",
+    "expected_documents": [
+      "schema:retail.customers",
+      "glossary:retail_customers_m1",
+      "semantic:retail_customers_m1"
+    ],
+    "expected_tables": ["retail.customers"],
+    "expected_joins": []
+  },
+  {
+    "id": "Q02",
+    "question": "What is the total revenue from completed orders?",
+    "expected_documents": [
+      "schema:retail.orders",
+      "glossary:retail_orders_m2_f2",
+      "semantic:retail_orders_m2_f2"
+    ],
+    "expected_tables": ["retail.orders"],
+    "expected_joins": []
+  },
+  {
+    "id": "Q03",
+    "question": "What is the average order value across all orders?",
+    "expected_documents": [
+      "schema:retail.orders",
+      "glossary:retail_orders_m3",
+      "semantic:retail_orders_m3"
+    ],
+    "expected_tables": ["retail.orders"],
+    "expected_joins": []
+  },
+  {
+    "id": "Q04",
+    "question": "What is the total quantity across all order items?",
+    "expected_documents": [
+      "schema:retail.order_items",
+      "glossary:retail_order_items_m2",
+      "semantic:retail_order_items_m2"
+    ],
+    "expected_tables": ["retail.order_items"],
+    "expected_joins": []
+  },
+  {
+    "id": "Q05",
+    "question": "What is the average product price?",
+    "expected_documents": [
+      "schema:retail.products",
+      "glossary:retail_products_m3",
+      "semantic:retail_products_m3"
+    ],
+    "expected_tables": ["retail.products"],
+    "expected_joins": []
+  },
+  {
+    "id": "Q06",
+    "question": "What is the total amount of paid payments?",
+    "expected_documents": [
+      "schema:retail.payments",
+      "glossary:retail_payments_m2_f1",
+      "semantic:retail_payments_m2_f1"
+    ],
+    "expected_tables": ["retail.payments"],
+    "expected_joins": []
+  },
+  {
+    "id": "Q07",
+    "question": "What is the average amount of paid payments?",
+    "expected_documents": [
+      "schema:retail.payments",
+      "glossary:retail_payments_m3_f1",
+      "semantic:retail_payments_m3_f1"
+    ],
+    "expected_tables": ["retail.payments"],
+    "expected_joins": []
+  },
+  {
+    "id": "Q08",
+    "question": "What is the total order-item quantity by product category?",
+    "expected_documents": [
+      "schema:retail.order_items",
+      "schema:retail.products",
+      "glossary:retail_order_items_m2",
+      "semantic:retail_order_items_m2"
+    ],
+    "expected_tables": [
+      "retail.order_items",
+      "retail.products"
+    ],
+    "expected_joins": [
+      "retail.order_items.product_id=retail.products.product_id"
+    ]
+  },
+  {
+    "id": "Q09",
+    "question": "Which products were ordered by each customer?",
+    "expected_documents": [
+      "schema:retail.customers",
+      "schema:retail.orders",
+      "schema:retail.order_items",
+      "schema:retail.products"
+    ],
+    "expected_tables": [
+      "retail.customers",
+      "retail.orders",
+      "retail.order_items",
+      "retail.products"
+    ],
+    "expected_joins": [
+      "retail.orders.customer_id=retail.customers.customer_id",
+      "retail.order_items.order_id=retail.orders.order_id",
+      "retail.order_items.product_id=retail.products.product_id"
+    ]
+  },
+  {
+    "id": "Q10",
+    "question": "What is the completed-orders revenue by customer city?",
+    "expected_documents": [
+      "schema:retail.customers",
+      "schema:retail.orders",
+      "glossary:retail_orders_m2_f2",
+      "semantic:retail_orders_m2_f2"
+    ],
+    "expected_tables": [
+      "retail.customers",
+      "retail.orders"
+    ],
+    "expected_joins": [
+      "retail.orders.customer_id=retail.customers.customer_id"
+    ]
+  }
+]
