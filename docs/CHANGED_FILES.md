@@ -1,0 +1,80 @@
+# Changed files
+
+Complete implementation file list relative to the real source baseline 0134680. A = added; M = modified. The baseline itself also added the audit and extended .gitignore to protect local secrets/data. Unchanged supplied assets and approved definitions are retained.
+
+| Status | File |
+|---|---|
+| A | `.dockerignore` |
+| A | `.env.example` |
+| A | `.gitattributes` |
+| A | `AGENTS.md` |
+| A | `AI_USAGE.md` |
+| A | `Dockerfile` |
+| A | `README.md` |
+| M | `agent/api.py` |
+| A | `agent/approval.py` |
+| A | `agent/execution.py` |
+| M | `agent/graph.py` |
+| A | `agent/http_client.py` |
+| M | `agent/llm.py` |
+| M | `agent/memory.py` |
+| M | `agent/nodes.py` |
+| A | `agent/observability.py` |
+| M | `agent/planner.py` |
+| A | `agent/settings.py` |
+| M | `agent/sql_generator.py` |
+| M | `agent/sql_validation.py` |
+| M | `agent/state.py` |
+| A | `compose.yaml` |
+| A | `docs/ARCHITECTURE.md` |
+| A | `docs/CHANGED_FILES.md` |
+| A | `docs/DEMO_SCRIPT.md` |
+| A | `docs/DEPLOYMENT.md` |
+| A | `docs/DESIGN_DECISIONS.md` |
+| A | `docs/DEVELOPMENT_PROGRESS.md` |
+| A | `docs/EVALUATION_REPORT.md` |
+| A | `docs/MCP_TOOLS.md` |
+| A | `docs/SECURITY.md` |
+| A | `docs/SUBMISSION_CHECKLIST.md` |
+| A | `docs/ai-history/2026-12-30-user-request.txt` |
+| A | `docs/ai-history/README.md` |
+| M | `evals/evaluate.py` |
+| M | `evals/results.json` |
+| A | `frontend/.dockerignore` |
+| A | `frontend/Dockerfile` |
+| M | `frontend/README.md` |
+| A | `frontend/nginx.conf` |
+| M | `frontend/src/App.jsx` |
+| M | `frontend/src/index.css` |
+| A | `init.sql` |
+| A | `knowledge_schema.sql` |
+| A | `pytest.ini` |
+| M | `rag/documents.py` |
+| M | `rag/embeddings.py` |
+| M | `rag/ingest_dense.py` |
+| M | `rag/ingest_sparse.py` |
+| M | `rag/knowledge_generator.py` |
+| M | `rag/knowledge_loader.py` |
+| M | `rag/knowledge_validation.py` |
+| M | `rag/metadata.py` |
+| M | `rag/ranking.py` |
+| M | `rag/retrieval_store.py` |
+| M | `rag/retrieve.py` |
+| M | `rag/schema_linking.py` |
+| M | `rag/sparse_store.py` |
+| A | `requirements-dev.txt` |
+| M | `requirements.txt` |
+| A | `scripts/00-roles.sh` |
+| A | `scripts/secret_scan.py` |
+| A | `scripts/verify_deployment.py` |
+| A | `sparse_schema.sql` |
+| A | `tests/__init__.py` |
+| A | `tests/conftest.py` |
+| A | `tests/fixtures/schema.json` |
+| A | `tests/test_integration.py` |
+| A | `tests/test_llm.py` |
+| A | `tests/test_planning.py` |
+| A | `tests/test_retrieval.py` |
+| A | `tests/test_workflow.py` |
+
+Use `git diff --stat 0134680 HEAD` and `git log --oneline` to inspect actual changes. This manifest is a report, not fabricated historical development.

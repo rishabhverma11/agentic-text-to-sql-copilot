@@ -1,0 +1,101 @@
+# Deployment
+
+## 1. Windows local development
+
+Requirements: Python 3.12, Node 24+, Docker Desktop and Ollama. Existing working databases, URLs and volumes should be preserved. No administrative database URL is needed by the API. `SOURCE_DATABASE_URL` is a reader connection; `EXECUTION_DATABASE_URL` can explicitly select a separate reader. Knowledge uses independent ingest/search credentials.
+
+For a **new** installation:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Replace every example password/token before starting. Generate URL-safe random values with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and enter each privately. URL-encode any password characters that would otherwise be URL syntax. Do not print filled-in `.env` or commit it.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+ollama pull qwen2.5:7b
+ollama pull nomic-embed-text
+docker compose up -d postgres
+.\.venv\Scripts\python.exe -m rag.ingest_dense
+.\.venv\Scripts\python.exe -m rag.ingest_sparse
+.\.venv\Scripts\python.exe -m uvicorn agent.api:app --host 127.0.0.1 --port 8000
+```
+
+In a second terminal run `cd frontend`, `npm ci`, `npm run dev`. Vite proxies `/api` to port 8000; the browser needs no separate-origin CORS allowance. If Node is absent from PATH but installed in its standard Windows directory, use `& 'C:\Program Files\nodejs\node.exe'` and add that directory to the terminal's PATH before invoking npm. The application was built with Node 26.15.1 on the host and Node 24 in its container.
+
+For an **existing** working `.env`, keep its URLs and secrets. You can run Python/frontend directly without starting or recreating PostgreSQL. The revised Compose configuration additionally expects POSTGRES_PASSWORD and the three role-password variables. Set them to the existing role credentials before switching that installation to containerized application services. Changing environment variables does not rotate passwords inside an already initialized database.
+
+Initialization scripts run automatically only for a new PostgreSQL data directory. They create missing schemas/tables/roles and insert seeds with ON CONFLICT DO NOTHING; they neither drop data nor rewrite existing seed values. Roles are created only if absent, preserving existing passwords. Existing incompatible table definitions require a reviewed migration; IF NOT EXISTS does not migrate a schema. Do not delete a volume to fix credentials or schema problems. Review/backup existing data and obtain approval before destructive changes.
+
+## 2. Docker Compose application
+
+```powershell
+docker compose config --quiet
+docker compose up --build -d
+docker compose --profile tools run --rm ingest
+docker compose ps
+```
+
+Open http://127.0.0.1:8080 and enter your configured app token. Backend health is available through `/api/health`; `/api/ready` requires authentication and verifies database/knowledge/model readiness. Health checks are liveness checks, so the backend may be alive before first ingestion completes. Model/database readiness is a separate check.
+
+PostgreSQL is published only on 127.0.0.1:15432 for local tools. The backend is internal to Compose. nginx serves compiled React and proxies `/api` with a CPU-inference-compatible timeout. The runtime backend receives only reader/search credentials; the separate one-shot `ingest` service receives knowledge-write credentials. Application and frontend processes run as unprivileged users. Persistent `postgres_data` and `checkpoint_data` volumes survive ordinary container restarts.
+
+Native Python uses OLLAMA_URL=http://127.0.0.1:11434. Containers use http://host.docker.internal:11434 with an explicit host-gateway mapping. Docker Desktop host connectivity was verified during the isolated stack test. On a different installation, verify host reachability; if the host Ollama bind setting must change, restrict Windows Firewall access to the local Docker/private network. Do not publish Ollama to the public internet. Linux setups may need their host service bound to a Docker-reachable private interface. Pull the configured models on the host first.
+
+The supplied knowledge file is already marked approved. For changes, deliberately archive the previous draft, run `python generate_draft.py`, manually review/approve, then ingest. A newly published version invalidates older pending approvals; resubmit the question. Dense ingestion accepts only approved configuration and caches unchanged embeddings. Sparse publication validates Python BM25 directly; OpenSearch is absent.
+
+Useful commands:
+
+```powershell
+docker compose logs backend
+docker compose logs postgres
+docker compose restart backend
+docker compose stop
+```
+
+Do not use `down -v` on an installation you need. Backup PostgreSQL with normal pg_dump/restore procedures and back up SQLite files while the single backend is stopped. Encrypt/limit access to backups, which can contain conversation results. Never publish checkpoints.
+
+Verification is reproducible after building the images:
+
+```powershell
+docker compose --env-file .env.example build
+.\.venv\Scripts\python.exe scripts/verify_deployment.py
+```
+
+The verifier uses a random separate Compose project, example-only credentials, separate temporary volumes, no host PostgreSQL port, and a random localhost frontend port. It checks fresh startup, repeat initialization, actual ingestion, authenticated readiness, nginx/API communication, real customer COUNT approval/execution and write rejection, then removes only its own test project/volumes. It does not target the existing installation. Image builds and this complete fresh-stack verification succeeded; see EVALUATION_REPORT.md.
+
+## Troubleshooting and request inspection
+
+Read `/api/ready` using your token without exposing it on screen. A 503 means check PostgreSQL connectivity/roles, a published knowledge version, embedding digest and installed planning model. Existing snapshots preserve the digest; changing the embedding model requires new ingestion. Container liveness alone is not proof of readiness.
+
+Each response includes an X-Request-ID; successful chat responses also include request_id. Correlate that ID in backend JSON logs. Stages include dense_retrieval, sparse_retrieval, reranking, llm, sql_planning, sql_validation, human_approval, pre_execution_validation, sql_execution and workflow outcome. Timings and token counts are actual observations; missing usage is not fabricated. Authenticated `/api/metrics` provides process-local counters, measured totals and actual reported token counts. These reset at restart. No paid tracing service is required or configured.
+
+For a 409, complete/reject the pending approval or wait for the single active workflow. Restore conversation state after a network failure before resending. Use the resume endpoint/button for interrupted non-approval work. An uncertain durable execution claim requires a new question; it is deliberately not replayed. A malformed/ambiguous plan should produce clarification, not an execution bypass. If SQL fails validation twice, narrow the question or inspect the safe failure category and test evidence.
+
+## 3. Proposed AWS production architecture — not deployed
+
+This is an architectural recommendation, not provisioned infrastructure. Do not deploy the local SQLite/one-process demo unchanged behind multiple tasks.
+
+```mermaid
+flowchart LR
+    User --> R53[Route 53 DNS]
+    R53 --> CF[CloudFront HTTPS]
+    CF --> S3[Private S3 React assets]
+    CF -->|API behavior, no caching| ALB[Application Load Balancer]
+    ALB --> ECS[ECS Fargate private backend tasks]
+    ECS --> RDS[RDS PostgreSQL and pgvector]
+    ECS --> Model[Managed or private capacity-managed inference]
+    SM[Secrets Manager] --> ECS
+    ECS --> CW[CloudWatch logs and metrics]
+```
+
+- Route 53 points the domain at CloudFront. Store compiled frontend assets in a private S3 bucket with CloudFront Origin Access Control, using the regular bucket origin rather than the S3 website endpoint. AWS recommends OAC for this setup. [CloudFront origin access guidance](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html).
+- Route authenticated API traffic through an ALB to ECS Fargate backend tasks in private subnets. Disable API response caching, preserve authorization, use HTTPS and restrict ALB/task security groups. Replace the demo token with a reviewed identity-provider integration and shared authorization enforcement. Deploy images through a reviewed registry/build process; no AWS resources or costs have been created here.
+- Use an RDS PostgreSQL version with supported pgvector for metadata/vectors, business data where appropriate and PostgreSQL checkpoint/preferences/receipt storage. Keep RDS private, permit connections only from the backend/ingestion security groups, require TLS, backups and tested restores. RDS supports VPC placement and Multi-AZ; verify exact extension/version availability in the chosen region/engine before provisioning. [RDS PostgreSQL documentation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/CHAP_PostgreSQL.html), [AWS pgvector guidance](https://docs.aws.amazon.com/pdfs/prescriptive-guidance/latest/choosing-an-aws-vector-database-for-rag-use-cases/choosing-an-aws-vector-database-for-rag-use-cases.pdf).
+- Use Secrets Manager with least-privilege IAM/task roles for separate reader/search/ingest credentials. Rotate safely; tasks using injected secrets need a new deployment to obtain updated values. [ECS secret handling](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html).
+- Send structured logs/metrics to CloudWatch, with retention/access controls and no private query rows/prompts. Add alarms based on measured availability/latency/error rates. Distributed locking, rate limiting and durable request coordination must replace local controls before adding replicas.
+- Local CPU Ollama is not a production-ready scalable inference service. Evaluate managed inference or private GPU model serving with capacity, queuing, timeouts, cost and privacy controls. Preserve structured plan validation and benchmark the chosen model. Do not assume Fargate CPU tasks can provide the laptop's model-serving design at enterprise throughput.
+
+Real tenant business data requires schema-specific RLS policies and tests. This proposal does not claim any such isolation or deployed enterprise controls.

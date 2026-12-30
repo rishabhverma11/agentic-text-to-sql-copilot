@@ -1,16 +1,7 @@
-# React + Vite
+# LedgerAI frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The existing React/Vite design is preserved. App.jsx calls authenticated FastAPI endpoints through the Vite development proxy and nginx in Docker. The token stays in React memory; only a conversation UUID is stored in localStorage.
 
-Currently, two official plugins are available:
+From this directory run `npm ci`, `npm run dev`, `npm run build` and `npm run lint`. Use Node 24 or newer. See the root README and docs/DEPLOYMENT.md for backend/database/Ollama setup.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+The interface includes conversation restore/listing, saved preferences and removal, workflow status, retrieved tables/joins, a safe structured plan, validated SQL copy, approve/reject and real result tables. Pending approval must finish before another question in that thread. A new conversation retains explicitly saved preferences.
