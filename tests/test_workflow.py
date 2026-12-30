@@ -155,6 +155,16 @@ def test_repair_is_bounded(app_client, monkeypatch):
     assert result["status"] == "sql_invalid" and result["sql_attempts"] == 2 and not calls
 
 
+def test_invalid_llm_sql_is_repaired_before_approval(app_client, monkeypatch):
+    client, calls = app_client
+    from agent.sql_generator import SQLDraft
+    monkeypatch.setenv("LEDGER_SQL_GENERATION","llm")
+    monkeypatch.setattr("agent.sql_generator.call_llm",lambda **kwargs:SQLDraft(sql="SELECT AVG(price) FROM retail.products AS p"))
+    result = ask(client).json()
+    assert result["status"] == "awaiting_approval" and result["sql_attempts"] == 2
+    assert 't1."price"' in result["sql"] and not calls
+
+
 def test_history_is_bounded_and_old_sql_reset(app_client, monkeypatch):
     client, _ = app_client
     import agent.nodes as nodes

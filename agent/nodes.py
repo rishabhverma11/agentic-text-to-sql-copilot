@@ -5,7 +5,7 @@ import re
 from sqlalchemy.exc import SQLAlchemyError
 
 from agent.state import AgentState
-from agent.observability import measured
+from agent.observability import measured, event
 
 from agent.llm import (
     classify_intent,
@@ -326,13 +326,15 @@ def retrieve_context(state: AgentState) -> dict:
 
         }
 
-    except (httpx.HTTPError, SQLAlchemyError, RuntimeError, ValueError):
+    except (httpx.HTTPError, SQLAlchemyError, RuntimeError, ValueError) as exc:
+        category = "retrieval_timeout" if isinstance(exc, httpx.TimeoutException) else "retrieval_error"
+        event("retrieval_failure", error_type=type(exc).__name__)
 
         return {
 
             "rag_context": {
 
-                "status": "retrieval_timeout"
+                "status": category
 
             }
 
@@ -347,16 +349,13 @@ def assess_context(state: AgentState) -> dict:
 
     context = state["rag_context"]
 
-    if context.get("status") == "retrieval_timeout":
+    if context.get("status") in {"retrieval_timeout", "retrieval_error"}:
 
         return {
 
-            "status": "retrieval_timeout",
+            "status": context["status"],
 
-            "message": (
-                "Knowledge retrieval timed out. "
-                "Please try again."
-            )
+            "message": "Knowledge retrieval timed out. Please try again." if context["status"] == "retrieval_timeout" else "Knowledge retrieval is unavailable. Please check service readiness."
 
         }
 

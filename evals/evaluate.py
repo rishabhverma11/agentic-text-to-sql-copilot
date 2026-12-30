@@ -10,7 +10,8 @@ from rag.retrieval_store import (
     get_active_scope,
     dense_search,
     sparse_search,
-    fetch_chunks
+    fetch_chunks,
+    fetch_rule_chunks
 )
 
 from rag.ranking import (
@@ -147,6 +148,9 @@ def evaluate_question(case, scope, doc_map):
             - set(scores["retrieved_documents"])
         )
 
+        expected_semantics = {i for i in case["expected_documents"] if i.startswith("semantic:")}
+        scores["semantic_rule_recall_at_k"] = len(expected_semantics.intersection(scores["retrieved_documents"])) / len(expected_semantics) if expected_semantics else None
+
         results[name] = scores
 
     # 7. Evaluate final schema linking
@@ -167,6 +171,10 @@ def evaluate_question(case, scope, doc_map):
     schema_scores["actual_tables"] = linked_schema["tables"]
     schema_scores["actual_joins"] = linked_schema["joins"]
     schema_scores["latency_ms"] = schema_ms
+    expected_semantics = {i for i in case["expected_documents"] if i.startswith("semantic:")}
+    enriched = fetch_rule_chunks(scope, tables=linked_schema["tables"])
+    available_semantics = {c["metadata"]["document_id"] for c in best_chunks + enriched}
+    schema_scores["enriched_semantic_rule_recall"] = len(expected_semantics & available_semantics)/len(expected_semantics) if expected_semantics else None
 
     return {
         "question_id": case["id"],
@@ -251,6 +259,8 @@ def run_evaluation():
                 row["latency_ms"] for row in rows
             )
         }
+        semantic_scores = [r["semantic_rule_recall_at_k"] for r in rows if r["semantic_rule_recall_at_k"] is not None]
+        summary[strategy]["semantic_rule_recall_at_5"] = mean(semantic_scores) if semantic_scores else None
 
     schema_summary = {
         "table_precision": mean(
@@ -272,6 +282,7 @@ def run_evaluation():
     }
 
     final_report = {
+        "evaluation_date": "2026-12-30",
         "scope": scope,
         "total_questions": len(dataset),
         "retrieval_summary": summary,
