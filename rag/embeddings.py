@@ -1,24 +1,25 @@
 import math
+import os
+from agent.settings import ROOT
+from agent.http_client import request_json
 import httpx
 
 
-OLLAMA_URL = "http://127.0.0.1:11434"
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://127.0.0.1:11434").rstrip("/")
 
-EMBED_MODEL = "nomic-embed-text:latest"
+EMBED_MODEL = os.getenv("EMBED_MODEL", "nomic-embed-text:latest")
 
 DIMENSION = 768
 
 
 def get_model_key():
 
-    response = httpx.get(
+    result = request_json("GET",
         f"{OLLAMA_URL}/api/tags",
         timeout=30
     )
 
-    response.raise_for_status()
-
-    for model in response.json()["models"]:
+    for model in result["models"]:
 
         if model["name"] == EMBED_MODEL:
 
@@ -41,7 +42,7 @@ def generate_embeddings(texts, query=False):
         else "search_document: "
     )
 
-    response = httpx.post(
+    result = request_json("POST",
 
         f"{OLLAMA_URL}/api/embed",
 
@@ -59,9 +60,7 @@ def generate_embeddings(texts, query=False):
         timeout=300
     )
 
-    response.raise_for_status()
-
-    embeddings = response.json()["embeddings"]
+    embeddings = result["embeddings"]
 
     if len(embeddings) != len(texts):
 

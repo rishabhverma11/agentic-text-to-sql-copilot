@@ -16,9 +16,11 @@ from rag.ranking import (
 )
 
 from rag.schema_linking import link_schema
+from agent.observability import measured
+from contextvars import copy_context
 
 
-def retrieve(question):
+def retrieve(question, owner=None):
 
     question = question.strip()
 
@@ -26,17 +28,17 @@ def retrieve(question):
         raise ValueError("Invalid question.")
 
     # 1. Resolve authorized knowledge version
-    scope = get_active_scope()
+    scope = get_active_scope(owner["tenant"], owner["group"]) if owner else get_active_scope()
 
     # 2. Run dense and sparse retrieval in parallel
     with ThreadPoolExecutor(max_workers=2) as executor:
 
         dense_future = executor.submit(
-            dense_search, question, scope
+            copy_context().run, measured, "dense_retrieval", dense_search, question, scope
         )
 
         sparse_future = executor.submit(
-            sparse_search, question, scope
+            copy_context().run, measured, "sparse_retrieval", sparse_search, question, scope
         )
 
         dense_ids = dense_future.result()
@@ -67,12 +69,13 @@ def retrieve(question):
             "status": "no_matches",
             "question": question,
             "knowledge_version": scope["version"],
+            "scope": scope,
             "context_chunks": []
         }
 
     # 5. Rerank the top candidates
-    best_chunks, rerank_method = rerank(
-        question,
+    best_chunks, rerank_method = measured(
+        "reranking", rerank, question,
         ordered_chunks,
         top_k=5
     )
@@ -101,6 +104,7 @@ def retrieve(question):
         "status": "retrieved",
         "question": question,
         "knowledge_version": scope["version"],
+            "scope": scope,
         "tables": linked_schema["tables"],
         "joins": linked_schema["joins"],
         "missing_tables": linked_schema["missing_tables"],

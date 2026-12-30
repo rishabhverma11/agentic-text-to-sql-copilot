@@ -54,3 +54,10 @@ class AgentState(TypedDict, total=False):
     sql_attempts: int
 
     validation_error: str
+
+    owner: dict
+    thread_id: str
+    request_id: str
+    approval_id: str
+    approved: bool
+    result: dict | None

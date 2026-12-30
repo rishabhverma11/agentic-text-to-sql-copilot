@@ -9,6 +9,7 @@ from langgraph.graph import (
 )
 
 from agent.state import AgentState
+from agent.approval import prepare_approval, human_approval, execute_sql, generate_answer, answer_knowledge
 
 from agent.memory import (
     checkpointer,
@@ -64,6 +65,8 @@ def route_context(state):
     ):
         return "plan"
 
+    if state["status"] == "context_ready" and state["intent"] == "knowledge_query":
+        return "knowledge"
     return "stop"
 
 
@@ -76,6 +79,9 @@ def route_generated_sql(state):
 
 
 def route_validation(state):
+
+    if state["status"] == "sql_validated":
+        return "approve"
 
     if (
         state["status"] == "sql_invalid"
@@ -114,6 +120,11 @@ builder.add_node("generate_sql", generate_sql_node)
 builder.add_node("validate_sql", validate_sql_node)
 
 builder.add_node("finish_turn", finish_turn)
+builder.add_node("prepare_approval", prepare_approval)
+builder.add_node("human_approval", human_approval)
+builder.add_node("execute_sql", execute_sql)
+builder.add_node("generate_answer", generate_answer)
+builder.add_node("answer_knowledge", answer_knowledge)
 
 
 # ----------------------------------
@@ -173,6 +184,7 @@ builder.add_conditional_edges(
     route_context,
     {
         "plan": "plan_query",
+        "knowledge": "answer_knowledge",
         "stop": "finish_turn"
     }
 )
@@ -203,11 +215,17 @@ builder.add_conditional_edges(
     route_validation,
     {
         "repair": "generate_sql",
+        "approve": "prepare_approval",
         "stop": "finish_turn"
     }
 )
 
 
+builder.add_edge("prepare_approval", "human_approval")
+builder.add_conditional_edges("human_approval", lambda s: "execute" if s.get("approved") else "stop", {"execute": "execute_sql", "stop": "finish_turn"})
+builder.add_conditional_edges("execute_sql", lambda s: "answer" if s["status"] == "executed" else "stop", {"answer": "generate_answer", "stop": "finish_turn"})
+builder.add_edge("generate_answer", "finish_turn")
+builder.add_edge("answer_knowledge", "finish_turn")
 builder.add_edge("finish_turn", END)
 
 

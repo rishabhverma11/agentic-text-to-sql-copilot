@@ -5,12 +5,15 @@ from sqlalchemy import inspect, text
 
 from agent.llm import call_llm
 from agent.plan_models import PlanChoice
+from agent.settings import ALLOWED_SCHEMAS
 
 from rag.metadata import engine as source_engine
 
 from rag.retrieval_store import (
     engine as knowledge_engine,
-    get_active_scope
+    get_active_scope,
+    checked_scope,
+    fetch_rule_chunks
 )
 
 from rag.schema_linking import link_schema
@@ -33,6 +36,8 @@ def build_catalog(context):
     for table in context["tables"]:
 
         schema, name = table.split(".", 1)
+        if schema not in ALLOWED_SCHEMAS:
+            raise ValueError("Unauthorized business schema.")
 
         table_columns = inspector.get_columns(
             name,
@@ -64,7 +69,7 @@ def build_catalog(context):
 
             if rule and document_id:
 
-                rules[document_id] = rule
+                rules[rule["id"]] = rule
 
         # Business glossary
 
@@ -133,7 +138,7 @@ def find_count_table(question, catalog):
 
 def load_count_rules(table, context):
 
-    scope = get_active_scope()
+    scope = checked_scope(context)
 
     if scope["version"] != context["knowledge_version"]:
 
@@ -187,7 +192,7 @@ def load_count_rules(table, context):
 
         if rule:
 
-            rules[metadata["document_id"]] = rule
+            rules[rule["id"]] = rule
 
     return rules
 
@@ -500,7 +505,7 @@ def build_plan(question, choice, catalog, rules, context):
 
     # Rebuild join graph using selected tables.
 
-    scope = get_active_scope()
+    scope = checked_scope(context)
 
     if scope["version"] != context["knowledge_version"]:
 
@@ -538,13 +543,43 @@ def build_plan(question, choice, catalog, rules, context):
             "Required schema document is missing."
         )
 
-    linked = link_schema(seed_chunks, scope)
+    linked = link_schema(seed_chunks, scope, root=metric["table"] if metric else None)
 
     if linked["missing_tables"] or linked["unresolved_paths"]:
 
         raise ValueError(
             "Required join path is incomplete."
         )
+
+    # Recheck real foreign keys and uniqueness independently of retrieved text.
+    inspector = inspect(source_engine)
+    reached = {metric["table"]} if metric else set()
+    for join in linked["joins"]:
+        schema, table_name = join["from_table"].split(".", 1)
+        actual_fks = inspector.get_foreign_keys(table_name, schema=schema)
+        if not any(
+            fk["constrained_columns"] == join["from_columns"]
+            and fk["referred_columns"] == join["to_columns"]
+            and f"{fk.get('referred_schema') or schema}.{fk['referred_table']}" == join["to_table"]
+            for fk in actual_fks
+        ):
+            raise ValueError("Join is not a physical foreign key.")
+        target_schema, target_name = join["to_table"].split(".", 1)
+        unique_sets = [inspector.get_pk_constraint(target_name, schema=target_schema)["constrained_columns"]]
+        unique_sets += [u["column_names"] for u in inspector.get_unique_constraints(target_name, schema=target_schema)]
+        if join["to_columns"] not in unique_sets:
+            raise ValueError("Join target uniqueness is unproven.")
+        if metric:
+            if join["from_table"] not in reached or join["to_table"] in reached:
+                raise ValueError("This join could duplicate metric rows; please narrow the question.")
+            reached.add(join["to_table"])
+
+    seen_filters = {}
+    for item in filters:
+        if item["operator"] == "=":
+            old = seen_filters.setdefault(item["column"], item["value"])
+            if old != item["value"]:
+                raise ValueError("Requested filters conflict with the approved definition.")
 
     return {
 
@@ -559,6 +594,8 @@ def build_plan(question, choice, catalog, rules, context):
         "select_columns": choice.select_columns,
 
         "filters": filters,
+
+        "scope": scope,
 
         "explanation": choice.explanation
 
@@ -582,12 +619,47 @@ def clarification(message):
     }
 
 
+def explicit_group_columns(question, catalog):
+    """Resolve literal dimension names after 'by/per' from the physical catalog.
+
+    This checks an LLM omission without encoding any retail-specific columns.
+    Ambiguous repeated column names require clarification.
+    """
+    match = re.search(r"\b(?:by|per)\s+(.+)", question, re.I)
+    if not match:
+        return []
+    phrase = match.group(1).lower().replace("_", " ")
+    found = {}
+    for table, names in catalog.items():
+        table_words = table.split(".")[-1].replace("_", " ").rstrip("s")
+        for name in names:
+            words = name.replace("_", " ").lower()
+            if re.search(r"\b" + re.escape(words) + r"\b", phrase):
+                found.setdefault(words, []).append((table, f"{table}.{name}"))
+    result = []
+    for words, matches in found.items():
+        if len(matches) > 1:
+            qualified = [column for table,column in matches if table.split(".")[-1].replace("_", " ").rstrip("s") in phrase]
+            if len(qualified) != 1:
+                raise ValueError("Grouping column is ambiguous.")
+            result.append(qualified[0])
+        else:
+            result.append(matches[0][1])
+    return result
+
+
 # ----------------------------------
 # 8. Main planning function
 # ----------------------------------
 
 def create_sql_plan(question, context):
-
+    scope = checked_scope(context)
+    # Top-K may retrieve a glossary without its matching semantic chunk. Enrich
+    # only the bounded retrieved tables and referenced rule IDs in this scope.
+    chunks = list(context["context_chunks"])
+    ids = [c["metadata"]["document_id"] for c in chunks if c["document_type"] == "business_glossary"]
+    extra = fetch_rule_chunks(scope, tables=context["tables"], rule_ids=ids)
+    context = {**context, "context_chunks": list({c["chunk_id"]: c for c in chunks + extra}.values())}
     columns, rules, glossary = build_catalog(context)
 
     count_table = find_count_table(question, columns)
@@ -670,6 +742,20 @@ def create_sql_plan(question, context):
             or "Please clarify the business requirement."
 
         )
+
+    # Support document-prefixed IDs from old prompts without accepting invented IDs.
+    if choice.metric_id:
+        choice.metric_id = choice.metric_id.removeprefix("semantic:")
+    choice.filter_ids = [item.removeprefix("semantic:") for item in choice.filter_ids]
+    if (choice.metric_id and choice.metric_id not in rules) or any(i not in rules for i in choice.filter_ids):
+        return clarification("The requested approved business rule is unavailable. Please clarify the metric.")
+
+    if choice.metric_id:
+        explicit_groups = explicit_group_columns(question, columns)
+        if explicit_groups:
+            if choice.group_by and set(choice.group_by) != set(explicit_groups):
+                return clarification("The requested grouping is ambiguous. Please specify the dimension.")
+            choice.group_by = explicit_groups
 
 
     # Prevent obvious count questions from becoming

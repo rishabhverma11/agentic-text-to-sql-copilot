@@ -1,3 +1,4 @@
+from agent.settings import database_engine
 import os
 import json
 
@@ -9,7 +10,7 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 DATABASE_URL = os.environ["SOURCE_DATABASE_URL"]
 
-engine = create_engine(DATABASE_URL) #The SQLAlchemy engine manages database connectivity and connection pooling.
+engine = database_engine(DATABASE_URL) #The SQLAlchemy engine manages database connectivity and connection pooling.
 
 
 def extract_metadata():

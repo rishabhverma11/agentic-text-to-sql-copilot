@@ -9,7 +9,7 @@ from rag.knowledge_validation import validate_knowledge
 
 def load_approved_knowledge(metadata):
 
-    path = Path("config/knowledge_draft.md")
+    path = Path(__file__).resolve().parents[1] / "config" / "knowledge_draft.md"
 
     markdown = path.read_text(encoding="utf-8")
 

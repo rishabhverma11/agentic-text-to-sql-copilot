@@ -30,7 +30,7 @@ def find_path(graph, start, target, max_hops=3):
     return []
 
 
-def link_schema(chunks, scope):
+def link_schema(chunks, scope, root=None):
 
     required_tables = {
         table
@@ -39,6 +39,11 @@ def link_schema(chunks, scope):
     }
 
     schema_chunks = fetch_schema_chunks(scope)
+
+    if len(schema_chunks) > 512:
+        raise ValueError("Authorized schema graph exceeds the local demo limit.")
+    if len(required_tables) > 8:
+        raise ValueError("Please narrow the question to fewer tables.")
 
     schema_by_table = {}
 
@@ -92,22 +97,27 @@ def link_schema(chunks, scope):
     missing_tables = required_tables - selected_tables
     unresolved_paths = []
 
-    for start, target in combinations(
-        sorted(selected_tables), 2
-    ):
-
-        path = find_path(graph, start, target)
-
-        if path:
+    joins = []
+    if selected_tables:
+        start = root or sorted(selected_tables)[0]
+        connected = {start}
+        for target in sorted(selected_tables - {start}):
+            if target in connected:
+                continue
+            path = find_path(graph, start, target)
+            if not path:
+                unresolved_paths.append([start, target])
+                continue
+            for left, right in zip(path, path[1:]):
+                if right in connected:
+                    continue
+                edges = [fk for fk in relationships if {fk["from_table"], fk["to_table"]} == {left, right}]
+                if len(edges) != 1:
+                    unresolved_paths.append([left, right])
+                    break
+                joins.append(edges[0])
+                connected.add(right)
             selected_tables.update(path)
-        else:
-            unresolved_paths.append([start, target])
-
-    joins = [
-        fk for fk in relationships
-        if fk["from_table"] in selected_tables
-        and fk["to_table"] in selected_tables
-    ]
 
     return {
         "tables": sorted(selected_tables),

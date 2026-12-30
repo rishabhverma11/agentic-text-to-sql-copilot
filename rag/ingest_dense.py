@@ -1,3 +1,4 @@
+from agent.settings import database_engine
 import os
 import json
 import hashlib
@@ -13,9 +14,7 @@ from rag.embeddings import (
 
 BATCH_SIZE = 32
 
-engine = create_engine(
-    os.environ["KNOWLEDGE_WRITE_URL"]
-)
+engine = database_engine(os.environ["KNOWLEDGE_WRITE_URL"])
 
 
 def create_version(chunks, model_key):

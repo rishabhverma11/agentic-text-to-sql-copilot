@@ -8,6 +8,11 @@ def validate_knowledge(knowledge, metadata):
         for table in metadata
     }
 
+    for entries in (knowledge.business_glossary, knowledge.semantic_layer):
+        ids = [entry.id for entry in entries]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Duplicate business knowledge IDs")
+
     # Validate business glossary table references
     for item in knowledge.business_glossary:
 

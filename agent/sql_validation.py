@@ -2,6 +2,7 @@ from collections import Counter
 
 import sqlglot
 from sqlglot import exp
+from agent.settings import MAX_ROWS
 
 
 class SQLValidationError(ValueError):
@@ -120,7 +121,7 @@ def validate_sql(sql, plan):
         )
 
         require(
-            alias not in aliases
+            bool(table.alias) and alias not in aliases
             and name not in aliases.values(),
             "Duplicate table or alias."
         )
@@ -381,4 +382,4 @@ def validate_sql(sql, plan):
             "LIMIT must be a positive integer."
         )
 
-    return query.limit(100).sql(dialect="postgres")
+    return query.limit(MAX_ROWS + 1).sql(dialect="postgres")

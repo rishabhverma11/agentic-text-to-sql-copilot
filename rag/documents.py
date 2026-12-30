@@ -70,6 +70,9 @@ def create_schema_documents(metadata):
             tables=[table]
         )
 
+        document["metadata"]["columns"] = table_info["columns"]
+        document["metadata"]["primary_key"] = table_info["primary_key"]
+
         document["metadata"]["foreign_keys"] = (
             table_info["foreign_keys"]
         )
@@ -96,7 +99,7 @@ def create_glossary_documents(knowledge):
                 document_id=f"glossary:{entry.id}",
                 content=content,
                 document_type="business_glossary",
-                source="config/knowledge.md",
+                source="config/knowledge_draft.md",
                 tables=entry.tables
             )
         )
@@ -122,7 +125,7 @@ def create_semantic_documents(knowledge):
             document_id=f"semantic:{rule.id}",
             content=content,
             document_type="semantic_layer",
-            source="config/knowledge.md",
+            source="config/knowledge_draft.md",
             tables=[rule.table]
         )
 

@@ -1,197 +1,4 @@
-# import os
-# import json
-# import httpx
-
-# from sqlalchemy import create_engine, text, bindparam
-
-# from rag.sparse_store import OPENSEARCH_URL, INDEX_NAME
-# from rag.embeddings import generate_embeddings, get_model_key
-
-
-
-# engine = create_engine(
-#     os.environ["KNOWLEDGE_READ_URL"]
-# )
-
-# TENANT_ID = os.getenv("LEDGER_TENANT", "retail_demo")
-# ACCESS_GROUP = os.getenv("LEDGER_ACCESS_GROUP", "analyst")
-
-
-# def get_active_scope():
-
-#     with engine.connect() as conn:
-
-#         row = conn.execute(
-#             text("""
-#                 SELECT a.version, v.embedding_model
-#                 FROM knowledge.active_versions a
-#                 JOIN knowledge.versions v
-#                   ON a.tenant_id = v.tenant_id
-#                  AND a.access_group = v.access_group
-#                  AND a.version = v.version
-#                 WHERE a.tenant_id = :tenant
-#                   AND a.access_group = :group
-#                   AND v.status = 'published'
-#             """),
-#             {
-#                 "tenant": TENANT_ID,
-#                 "group": ACCESS_GROUP
-#             }
-#         ).mappings().first()
-
-#     if not row:
-#         raise RuntimeError("No published knowledge version.")
-
-#     if row["embedding_model"] != get_model_key():
-#         raise RuntimeError("Embedding model mismatch.")
-
-#     return {
-#         "tenant": TENANT_ID,
-#         "group": ACCESS_GROUP,
-#         "version": row["version"]
-#     }
-
-
-# def dense_search(question, scope, limit=10):
-
-#     vector = generate_embeddings(
-#         [question],
-#         query=True
-#     )[0]
-
-#     with engine.begin() as conn:
-
-#         conn.execute(
-#             text("SET LOCAL statement_timeout = '5s'")
-#         )
-
-#         conn.execute(
-#             text("SET LOCAL hnsw.ef_search = 100")
-#         )
-
-#         conn.execute(
-#             text("SET LOCAL hnsw.iterative_scan = strict_order")
-#         )
-
-#         rows = conn.execute(
-#             text("""
-#                 SELECT chunk_id
-#                 FROM knowledge.chunks
-#                 WHERE tenant_id = :tenant
-#                   AND access_group = :group
-#                   AND version = :version
-#                 ORDER BY embedding <=> CAST(:vector AS vector)
-#                 LIMIT :limit
-#             """),
-#             {
-#                 **scope,
-#                 "vector": json.dumps(vector),
-#                 "limit": limit
-#             }
-#         ).mappings().all()
-
-#     return [row["chunk_id"] for row in rows]
-
-
-# def sparse_search(question, scope, limit=10):
-
-#     body = {
-#         "size": limit,
-#         "_source": ["chunk_id"],
-#         "query": {
-#             "bool": {
-#                 "must": [
-#                     {
-#                         "match": {
-#                             "content": question
-#                         }
-#                     }
-#                 ],
-#                 "filter": [
-#                     {"term": {"tenant_id": scope["tenant"]}},
-#                     {"term": {"access_group": scope["group"]}},
-#                     {"term": {"version": scope["version"]}}
-#                 ]
-#             }
-#         }
-#     }
-
-#     response = httpx.post(
-#         f"{OPENSEARCH_URL}/{INDEX_NAME}/_search",
-#         json=body,
-#         timeout=15
-#     )
-
-#     response.raise_for_status()
-
-#     result = response.json()
-
-#     if result["timed_out"] or result["_shards"]["failed"]:
-#         raise RuntimeError("Incomplete OpenSearch results.")
-
-#     return [
-#         hit["_source"]["chunk_id"]
-#         for hit in result["hits"]["hits"]
-#     ]
-
-
-# def normalize_row(row):
-
-#     chunk = dict(row)
-
-#     if isinstance(chunk["metadata"], str):
-#         chunk["metadata"] = json.loads(chunk["metadata"])
-
-#     return chunk
-
-
-# def fetch_chunks(chunk_ids, scope):
-
-#     if not chunk_ids:
-#         return []
-
-#     query = text("""
-#         SELECT chunk_id, document_type, content, metadata
-#         FROM knowledge.chunks
-#         WHERE tenant_id = :tenant
-#           AND access_group = :group
-#           AND version = :version
-#           AND chunk_id IN :ids
-#     """).bindparams(bindparam("ids", expanding=True))
-
-#     with engine.connect() as conn:
-
-#         rows = conn.execute(
-#             query,
-#             {
-#                 **scope,
-#                 "ids": chunk_ids
-#             }
-#         ).mappings().all()
-
-#     return [normalize_row(row) for row in rows]
-
-
-# def fetch_schema_chunks(scope):
-
-#     with engine.connect() as conn:
-
-#         rows = conn.execute(
-#             text("""
-#                 SELECT chunk_id, document_type,
-#                        content, metadata
-#                 FROM knowledge.chunks
-#                 WHERE tenant_id = :tenant
-#                   AND access_group = :group
-#                   AND version = :version
-#                   AND document_type = 'schema'
-#             """),
-#             scope
-#         ).mappings().all()
-
-#     return [normalize_row(row) for row in rows]
-
-
+from agent.settings import database_engine
 import os
 import json
 import re
@@ -200,7 +7,7 @@ from pathlib import Path
 from functools import lru_cache
 from dotenv import load_dotenv
 
-from sqlalchemy import create_engine, text, bindparam
+from sqlalchemy import create_engine, text, bindparam, String
 from rank_bm25 import BM25Okapi
 
 
@@ -209,9 +16,7 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 from rag.embeddings import generate_embeddings, get_model_key
 
 
-engine = create_engine(
-    os.environ["KNOWLEDGE_READ_URL"]
-)
+engine = database_engine(os.environ["KNOWLEDGE_READ_URL"])
 
 TENANT_ID = os.getenv("LEDGER_TENANT", "retail_demo")
 ACCESS_GROUP = os.getenv("LEDGER_ACCESS_GROUP", "analyst")
@@ -221,7 +26,7 @@ ACCESS_GROUP = os.getenv("LEDGER_ACCESS_GROUP", "analyst")
 # 1. Get active knowledge version
 # ------------------------------------------
 
-def get_active_scope():
+def get_active_scope(tenant=None, group=None):
 
     with engine.connect() as conn:
 
@@ -238,8 +43,8 @@ def get_active_scope():
                   AND v.status = 'published'
             """),
             {
-                "tenant": TENANT_ID,
-                "group": ACCESS_GROUP
+                "tenant": tenant or TENANT_ID,
+                "group": group or ACCESS_GROUP
             }
         ).mappings().first()
 
@@ -250,8 +55,8 @@ def get_active_scope():
         raise RuntimeError("Embedding model mismatch.")
 
     return {
-        "tenant": TENANT_ID,
-        "group": ACCESS_GROUP,
+        "tenant": tenant or TENANT_ID,
+        "group": group or ACCESS_GROUP,
         "version": row["version"]
     }
 
@@ -329,7 +134,7 @@ def load_bm25(tenant, group, version):
                 WHERE tenant_id = :tenant
                   AND access_group = :group
                   AND version = :version
-                ORDER BY chunk_id
+                ORDER BY chunk_id LIMIT 10001
             """),
             {
                 "tenant": tenant,
@@ -338,6 +143,8 @@ def load_bm25(tenant, group, version):
             }
         ).mappings().all()
 
+    if len(rows) > 10000:
+        raise ValueError("Python BM25 corpus exceeds the local demo limit.")
     if not rows:
         return None, [], []
 
@@ -452,6 +259,7 @@ def fetch_chunks(chunk_ids, scope):
 # ------------------------------------------
 
 def fetch_schema_chunks(scope):
+    # Bound the compact authorized graph in memory; never send it all to the LLM.
 
     with engine.connect() as conn:
 
@@ -464,8 +272,43 @@ def fetch_schema_chunks(scope):
                   AND access_group = :group
                   AND version = :version
                   AND document_type = 'schema'
+                LIMIT 513
             """),
             scope
         ).mappings().all()
 
+    return [normalize_row(row) for row in rows]
+
+def checked_scope(context):
+    expected = context.get("scope")
+    if not expected:
+        raise ValueError("Authorized knowledge scope is missing.")
+    active = get_active_scope(expected["tenant"], expected["group"])
+    if active != expected or active["version"] != context["knowledge_version"]:
+        raise ValueError("Knowledge changed; submit the question again.")
+    return active
+
+
+def fetch_rule_chunks(scope, tables=(), rule_ids=()):
+    """Targeted lookup uses canonical IDs and a fixed published access scope."""
+    tables = list(dict.fromkeys(tables))
+    rule_ids = [i.removeprefix("semantic:").removeprefix("glossary:") for i in rule_ids]
+    if len(tables) > 8 or len(rule_ids) > 32:
+        raise ValueError("Please narrow the business question.")
+    if not tables and not rule_ids:
+        return []
+    query = text("""
+        SELECT c.chunk_id, c.document_type, c.content, c.metadata
+        FROM knowledge.chunks c
+        JOIN knowledge.versions v USING (tenant_id, access_group, version)
+        WHERE c.tenant_id=:tenant AND c.access_group=:group AND c.version=:version
+          AND v.status='published' AND c.document_type='semantic_layer'
+          AND ((c.metadata->'semantic_rule'->>'table') IN :tables
+               OR (c.metadata->'semantic_rule'->>'id') IN :ids)
+        ORDER BY c.chunk_id LIMIT 65
+    """).bindparams(bindparam("tables", expanding=True, type_=String), bindparam("ids", expanding=True, type_=String))
+    with engine.connect() as conn:
+        rows = conn.execute(query, {**scope, "tables": tables, "ids": rule_ids}).mappings().all()
+    if len(rows) > 64:
+        raise ValueError("Too many approved rules; please narrow the question.")
     return [normalize_row(row) for row in rows]

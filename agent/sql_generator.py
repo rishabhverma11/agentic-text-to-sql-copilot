@@ -19,7 +19,7 @@ class SQLDraft(BaseModel):
 # Deterministic SQL compiler
 # ----------------------------------
 
-def compile_sql(plan):
+def compile_sql(plan, bind_values=False):
 
     tables = plan["tables"]
 
@@ -209,7 +209,7 @@ def compile_sql(plan):
 
     filters = []
 
-    for rule in plan["filters"]:
+    for index, rule in enumerate(plan["filters"]):
 
         operator = rule["operator"]
 
@@ -221,9 +221,7 @@ def compile_sql(plan):
                 "Unsupported filter operator."
             )
 
-        value = exp.convert(
-            rule["value"]
-        ).sql(dialect="postgres")
+        value = f":filter_{index}" if bind_values else exp.convert(rule["value"]).sql(dialect="postgres")
 
         filters.append(
 
@@ -264,6 +262,12 @@ def generate_sql(
     previous_sql="",
     validation_error=""
 ):
+
+    # The validated plan already specifies the full supported SQL semantics.
+    # Keep optional legacy LLM generation available for repair evaluation only.
+    import os
+    if os.getenv("LEDGER_SQL_GENERATION", "deterministic") == "deterministic":
+        return compile_sql(plan)
 
     # On the repair attempt, compile directly
     # from the validated business plan.

@@ -1,5 +1,7 @@
 import os
 import httpx
+import re
+import logging
 
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -66,7 +68,8 @@ def prepare_turn(state: AgentState) -> dict:
 
         "sql_attempts": 0,
 
-        "validation_error": ""
+        "validation_error": "",
+        "approval_id": "", "approved": False, "result": None
 
     }
 
@@ -80,7 +83,7 @@ def resolve_question(state: AgentState) -> dict:
 
     try:
 
-        preference = get_preference()
+        preference = get_preference(state.get("owner"))
 
         history = state.get("history", [])
 
@@ -196,6 +199,9 @@ def validate_question(state: AgentState) -> dict:
 
         }
 
+    if re.search(r"\b(insert\s+into|update\s+\w+\s+set|delete\b|drop\b|truncate\b|alter\s+table|grant\b|revoke\b)" , question, re.I):
+        return {"question": question, "intent": "write_request", "status": "rejected_write", "message": "LedgerAI is read-only. Database modifications are not permitted."}
+
     return {
 
         "question": question,
@@ -307,7 +313,7 @@ def retrieve_context(state: AgentState) -> dict:
     try:
 
         context = retrieve(
-            state["question"]
+            state["question"], state.get("owner")
         )
 
         debug("\nRAG status:", context.get("status"))
@@ -320,7 +326,7 @@ def retrieve_context(state: AgentState) -> dict:
 
         }
 
-    except httpx.TimeoutException:
+    except (httpx.HTTPError, SQLAlchemyError, RuntimeError, ValueError):
 
         return {
 
@@ -365,6 +371,9 @@ def assess_context(state: AgentState) -> dict:
             )
 
         }
+
+    if state.get("intent") == "knowledge_query":
+        return {"status": "context_ready", "message": "Approved knowledge retrieved."}
 
     if not context.get("tables"):
 
@@ -437,8 +446,9 @@ def plan_query(state: AgentState) -> dict:
 
         return result
 
+    except ValueError:
+        return {"status": "clarification_required", "message": "The request could not be matched to a safe, unambiguous approved definition and join path. Please clarify the metric, filters or grouping.", "sql_plan": {}}
     except (
-        ValueError,
         KeyError,
         TypeError,
         RuntimeError,
