@@ -1,11 +1,11 @@
 import os
 import httpx
 import re
-import logging
 
 from sqlalchemy.exc import SQLAlchemyError
 
 from agent.state import AgentState
+from agent.observability import measured
 
 from agent.llm import (
     classify_intent,
@@ -422,7 +422,7 @@ def plan_query(state: AgentState) -> dict:
 
     try:
 
-        result = create_sql_plan(
+        result = measured("sql_planning", create_sql_plan,
 
             state["question"],
 
@@ -585,7 +585,7 @@ def validate_sql_node(state: AgentState) -> dict:
 
     try:
 
-        validated_sql = validate_sql(
+        validated_sql = measured("sql_validation", validate_sql,
 
             state["sql_candidate"],
 

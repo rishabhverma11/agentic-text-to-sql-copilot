@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from uuid import uuid4
 import httpx
 import pytest
@@ -108,7 +109,7 @@ def test_checkpoint_resumes_after_reopening_sqlite(app_client):
     data = ask(client).json()
     from agent.graph import builder
     from agent.memory import MEMORY_DIR, thread_config, DEFAULT_OWNER
-    with sqlite3.connect(MEMORY_DIR / "checkpoints.sqlite", check_same_thread=False) as connection:
+    with closing(sqlite3.connect(MEMORY_DIR / "checkpoints.sqlite", check_same_thread=False)) as connection:
         restored = builder.compile(checkpointer=SqliteSaver(connection))
         config = thread_config(data["thread_id"], DEFAULT_OWNER)
         assert restored.get_state(config).next == ("human_approval",)
@@ -164,3 +165,39 @@ def test_history_is_bounded_and_old_sql_reset(app_client, monkeypatch):
         result = ask(client,"Hello",thread=data["thread_id"]).json()
     assert len(result["history"]) == 8 and not result["sql"] and result["result"] is None
     assert result["approval_id"] == ""
+
+
+def test_followup_receives_history_and_saved_preference(app_client, monkeypatch):
+    client, _ = app_client
+    import agent.nodes as nodes
+    first = ask(client).json()
+    decide(client, first, False)
+    client.put("/api/memory", json={"revenue_basis":"completed_orders"})
+    seen = {}
+    def rewrite(question, history, preference):
+        seen.update(question=question, history=history, preference=preference)
+        return "Average product price"
+    monkeypatch.setattr(nodes, "rewrite_question", rewrite)
+    response = ask(client, "What about that average?", thread=first["thread_id"]).json()
+    assert seen["history"][-1]["question"] == "Average product price"
+    assert seen["preference"] == "completed_orders"
+    assert response["resolved_question"] == "Average product price"
+    client.delete("/api/memory")
+
+
+def test_publication_change_blocks_execution(app_client, monkeypatch):
+    client, calls = app_client
+    data = ask(client).json()
+    def changed(context):
+        raise ValueError("Knowledge changed")
+    monkeypatch.setattr("agent.approval.checked_scope",changed)
+    result = decide(client,data,True).json()
+    assert result["status"] == "execution_error" and not calls
+
+
+def test_busy_workflow_fails_promptly(app_client):
+    client, calls = app_client
+    from agent.api import workflow_lock
+    with workflow_lock:
+        assert ask(client).status_code == 409
+    assert not calls

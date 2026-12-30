@@ -488,7 +488,7 @@ def build_plan(question, choice, catalog, rules, context):
 
         add_column(item.column)
 
-        if str(item.value).casefold() not in question.casefold():
+        if not re.search(r"(?<!\w)" + re.escape(str(item.value)) + r"(?!\w)", question, re.I):
 
             raise ValueError(
                 "Filter value is not explicit in the question."
@@ -631,7 +631,6 @@ def explicit_group_columns(question, catalog):
     phrase = match.group(1).lower().replace("_", " ")
     found = {}
     for table, names in catalog.items():
-        table_words = table.split(".")[-1].replace("_", " ").rstrip("s")
         for name in names:
             words = name.replace("_", " ").lower()
             if re.search(r"\b" + re.escape(words) + r"\b", phrase):

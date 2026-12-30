@@ -6,6 +6,7 @@ import httpx
 from collections import defaultdict
 from pathlib import Path
 from dotenv import load_dotenv
+from agent.observability import measured, event
 
 
 load_dotenv(Path(__file__).resolve().parents[1] / ".env")
@@ -105,7 +106,7 @@ most relevant to least relevant.
 
     try:
 
-        response = httpx.post(
+        response = measured("llm_rerank", httpx.post,
             f"{OLLAMA_URL}/api/chat",
             json={
                 "model": RERANK_MODEL,
@@ -134,7 +135,11 @@ most relevant to least relevant.
 
         response.raise_for_status()
 
-        content = response.json()["message"]["content"]
+        payload = response.json()
+        usage = {key:payload[key] for key in ("prompt_eval_count", "eval_count") if isinstance(payload.get(key), int)}
+        if usage:
+            event("llm_usage", **usage)
+        content = payload["message"]["content"]
         result = json.loads(content)
 
         ranked_ids = result["ranked_ids"]

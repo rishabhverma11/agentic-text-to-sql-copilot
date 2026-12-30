@@ -254,7 +254,7 @@ export default function App() {
     finally { setLoading(false); }
   }
 
-  async function updatePreference(value) {
+  async function updatePreference(value, remove = false) {
 
     if (!token.trim() || loading) {
       return;
@@ -269,9 +269,9 @@ export default function App() {
 
         '/api/memory',
 
-        'PUT',
+        remove ? 'DELETE' : 'PUT',
 
-        {
+        remove ? undefined : {
           revenue_basis: value
         }
 
@@ -279,7 +279,7 @@ export default function App() {
 
       setPreference(data.revenue_basis);
 
-      setNotice('Long-term preference saved.');
+      setNotice(remove ? 'Saved preference removed.' : 'Long-term preference saved.');
 
     } catch (error) {
 
@@ -413,6 +413,7 @@ export default function App() {
         <p className="small">
           Saved preferences apply across conversations.
         </p>
+        <button className="secondary-button" disabled={loading || !token.trim()} onClick={() => updatePreference('ask', true)}>Clear saved preference</button>
 
 
         <hr />

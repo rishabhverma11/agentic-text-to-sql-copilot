@@ -15,6 +15,13 @@ logger = logging.getLogger("ledgerai")
 def event(stage: str, **fields):
     with metrics_lock:
         metrics[stage] += 1
+        if fields.get("outcome") in {"ok", "error"}:
+            metrics[f"{stage}.{fields['outcome']}"] += 1
+        if isinstance(fields.get("duration_ms"), (int, float)):
+            metrics[f"{stage}.duration_ms_total"] += fields["duration_ms"]
+        for key in ("prompt_eval_count", "eval_count"):
+            if isinstance(fields.get(key), int):
+                metrics[key] += fields[key]
     logger.info(json.dumps({**request_context.get(), "stage": stage, **fields}))
 
 

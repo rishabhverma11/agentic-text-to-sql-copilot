@@ -72,6 +72,20 @@ def test_real_role_and_unapproved_execution():
         engine.dispose()
 
 
+@pytest.mark.integration
+def test_real_result_row_cap(monkeypatch):
+    from agent.planner import build_plan
+    monkeypatch.setattr("agent.execution.MAX_ROWS",2)
+    monkeypatch.setattr("agent.sql_validation.MAX_ROWS",2)
+    context = actual_context()
+    columns, rules, _ = build_catalog(context)
+    plan = build_plan("List customer IDs",PlanChoice(status="ready",select_columns=["retail.customers.customer_id"]),columns,rules,context)
+    state = {"owner":DEFAULT_OWNER,"thread_id":str(uuid4()),"turn_id":str(uuid4()),"original_question":"List customer IDs","sql_plan":plan,"sql":validate_sql(compile_sql(plan),plan),"approved":True}
+    state["approval_id"] = approval_fingerprint(state)
+    result = execute_approved(state)
+    assert result["returned_row_count"] == 2 and len(result["rows"]) == 2 and result["truncated"]
+
+
 @pytest.mark.ollama
 @pytest.mark.parametrize("question,table,aggregation,groups,premium,trusted", CASES)
 def test_real_ollama_end_to_end(question,table,aggregation,groups,premium,trusted):
@@ -91,4 +105,34 @@ def test_real_ollama_end_to_end(question,table,aggregation,groups,premium,truste
             expected = conn.execute(text(trusted)).all()
         assert comparable(state["result"]["rows"]) == comparable(expected)
     finally:
+        engine.dispose()
+
+
+@pytest.mark.ollama
+def test_real_followup_and_preference():
+    from agent.graph import graph
+    from agent.memory import save_preference, delete_preference
+    owner = {**DEFAULT_OWNER, "user_id":"integration-followup-"+uuid4().hex}
+    thread = str(uuid4())
+    config = thread_config(thread,owner)
+    def query(question, thread_id, cfg):
+        state = graph.invoke({"question":question,"turn_id":str(uuid4()),"thread_id":thread_id,"owner":owner},cfg)
+        assert state["status"] == "awaiting_approval", state.get("message")
+        return graph.invoke(Command(resume={"approved":True,"approval_id":state["approval_id"]}),cfg)
+    first = query("What is the completed-orders revenue?",thread,config)
+    assert first["status"] == "completed"
+    second = query("What about premium customers?",thread,config)
+    assert second["status"] == "completed", second.get("message")
+    engine = reader_engine()
+    try:
+        with engine.connect() as conn:
+            expected = conn.execute(text(CASES[-1][-1])).all()
+        assert comparable(second["result"]["rows"]) == comparable(expected)
+        save_preference("paid_payments",owner)
+        new_thread = str(uuid4())
+        third = query("What is the revenue?",new_thread,thread_config(new_thread,owner))
+        assert third["status"] == "completed"
+        assert third["sql_plan"]["metric"]["table"] == "retail.payments"
+    finally:
+        delete_preference(owner)
         engine.dispose()

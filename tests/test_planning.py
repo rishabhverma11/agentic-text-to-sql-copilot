@@ -83,3 +83,10 @@ def test_parameter_binding_keeps_injection_as_value(planning, context, knowledge
     assert "DROP TABLE" in validated  # Remains a single string literal, never code.
     bound = compile_sql(plan, bind_values=True)
     assert ":filter_0" in bound and "DROP TABLE" not in bound
+
+
+def test_numeric_filter_cannot_match_substring(planning, context, knowledge):
+    columns, rules, _ = planning.build_catalog(context)
+    choice = PlanChoice(status="ready",metric_id=choose(knowledge,"retail.products","AVG"),literal_filters=[{"column":"retail.products.price","operator":">","value":1}])
+    with pytest.raises(ValueError,match="not explicit"):
+        planning.build_plan("Average product price above 10",choice,columns,rules,context)
