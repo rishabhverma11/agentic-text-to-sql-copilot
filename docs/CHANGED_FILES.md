@@ -7,6 +7,7 @@ Complete implementation file list relative to the real source baseline 0134680. 
 | A | `.dockerignore` |
 | A | `.env.example` |
 | A | `.gitattributes` |
+| M | `.gitignore` |
 | A | `AGENTS.md` |
 | A | `AI_USAGE.md` |
 | A | `Dockerfile` |
@@ -50,6 +51,7 @@ Complete implementation file list relative to the real source baseline 0134680. 
 | A | `frontend/Dockerfile` |
 | M | `frontend/README.md` |
 | A | `frontend/nginx.conf` |
+| M | `frontend/index.html` |
 | M | `frontend/src/App.jsx` |
 | M | `frontend/src/index.css` |
 | A | `init.sql` |
