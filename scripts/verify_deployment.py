@@ -3,6 +3,8 @@
 Uses example credentials and a random project name. Existing databases and
 containers are never targeted. Requires Docker Desktop and host Ollama models.
 """
+import argparse
+import os
 import subprocess
 from pathlib import Path
 from uuid import uuid4
@@ -13,7 +15,7 @@ from dotenv import dotenv_values
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def verify():
+def verify(browser=False):
     project = "ledgerai-check-" + uuid4().hex[:8]
     artifacts = ROOT / "artifacts"
     artifacts.mkdir(exist_ok=True)
@@ -56,6 +58,9 @@ def verify():
             unsafe.raise_for_status()
             assert unsafe.json()["status"] == "rejected_write"
             assert client.get("/").status_code == 200
+        if browser:
+            subprocess.run(["node", "scripts/verify_browser.mjs"], cwd=ROOT, check=True,
+                env={**os.environ, "LEDGER_BROWSER_BASE_URL": base, "LEDGER_BROWSER_TOKEN": token})
         print("Fresh Compose startup, repeated initialization, ingestion, nginx/API communication, approval, actual COUNT=5 and unsafe-request rejection verified.")
     finally:
         # The random, task-created project is the only cleanup target.
@@ -63,4 +68,6 @@ def verify():
 
 
 if __name__ == "__main__":
-    verify()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--browser", action="store_true", help="Also verify React using installed Edge/Chrome and Node.")
+    verify(browser=parser.parse_args().browser)

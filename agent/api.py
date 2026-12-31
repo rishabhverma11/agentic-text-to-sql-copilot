@@ -136,8 +136,9 @@ async def correlate(request: Request, call_next):
     try:
         length = request.headers.get("content-length", "0")
         if not length.isdigit() or int(length) > 16000:
-            return JSONResponse({"detail": "Request body is too large."}, status_code=413)
-        response = await call_next(request)
+            response = JSONResponse({"detail": "Request body is too large."}, status_code=413)
+        else:
+            response = await call_next(request)
         response.headers["X-Request-ID"] = request_id
         response.headers["Cache-Control"] = "no-store"
         event("api_request", method=request.method, status_code=response.status_code, duration_ms=round((perf_counter()-start)*1000,2))

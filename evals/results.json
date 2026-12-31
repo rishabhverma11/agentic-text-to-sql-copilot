@@ -1,5 +1,5 @@
 {
-  "evaluated_at_utc": "2026-12-30T10:10:42.368228+00:00",
+  "evaluated_at_utc": "2026-12-30T11:27:03.691198+00:00",
   "scope": {
     "tenant": "retail_demo",
     "group": "analyst",
@@ -12,7 +12,7 @@
       "recall_at_5": 0.7,
       "mrr_at_5": 0.95,
       "ndcg_at_5": 0.7397670217001391,
-      "avg_latency_ms": 409.6329899970442,
+      "avg_latency_ms": 1071.6228599194437,
       "semantic_rule_recall_at_5": 1.0
     },
     "sparse": {
@@ -20,7 +20,7 @@
       "recall_at_5": 0.625,
       "mrr_at_5": 0.725,
       "ndcg_at_5": 0.6022527830522311,
-      "avg_latency_ms": 1.5621399972587824,
+      "avg_latency_ms": 4.935499932616949,
       "semantic_rule_recall_at_5": 0.8888888888888888
     },
     "rrf": {
@@ -28,7 +28,7 @@
       "recall_at_5": 0.7666666666666666,
       "mrr_at_5": 0.9,
       "ndcg_at_5": 0.7678422843956159,
-      "avg_latency_ms": 410.5153299868107,
+      "avg_latency_ms": 1076.0279000271112,
       "semantic_rule_recall_at_5": 1.0
     },
     "rrf_rerank": {
@@ -36,7 +36,7 @@
       "recall_at_5": 0.7666666666666666,
       "mrr_at_5": 0.9,
       "ndcg_at_5": 0.7678422843956159,
-      "avg_latency_ms": 422.0772200729698,
+      "avg_latency_ms": 1130.1351399626583,
       "semantic_rule_recall_at_5": 1.0
     }
   },
@@ -58,7 +58,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 1.0,
-          "latency_ms": 508.47100000828505,
+          "latency_ms": 1031.7472997121513,
           "retrieved_documents": [
             "glossary:retail_customers_m1",
             "semantic:retail_customers_m1",
@@ -74,7 +74,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 0.5,
           "ndcg_at_k": 0.7122630665145961,
-          "latency_ms": 12.11080001667142,
+          "latency_ms": 32.51209994778037,
           "retrieved_documents": [
             "glossary:calendar_quarter",
             "glossary:retail_customers_m1",
@@ -90,7 +90,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 1.0,
-          "latency_ms": 509.81609988957644,
+          "latency_ms": 1033.072100020945,
           "retrieved_documents": [
             "glossary:retail_customers_m1",
             "semantic:retail_customers_m1",
@@ -106,7 +106,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 1.0,
-          "latency_ms": 522.5631999783218,
+          "latency_ms": 1045.815700199455,
           "retrieved_documents": [
             "glossary:retail_customers_m1",
             "semantic:retail_customers_m1",
@@ -139,7 +139,7 @@
             ]
           }
         ],
-        "latency_ms": 13.646199833601713,
+        "latency_ms": 28.128199744969606,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"
@@ -152,7 +152,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7039180890341347,
-          "latency_ms": 364.66260021552444,
+          "latency_ms": 1752.6577999815345,
           "retrieved_documents": [
             "glossary:retail_orders_m2_f2",
             "glossary:completed_order_count",
@@ -170,7 +170,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 0.34220004454255104,
+          "latency_ms": 0.5918997339904308,
           "retrieved_documents": [
             "glossary:retail_orders_m2_f2",
             "semantic:retail_orders_m2_f2",
@@ -188,7 +188,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 365.4926000162959,
+          "latency_ms": 1754.8584998585284,
           "retrieved_documents": [
             "glossary:retail_orders_m2_f2",
             "semantic:retail_orders_m2_f2",
@@ -206,7 +206,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 400.37519996985793,
+          "latency_ms": 1840.710399672389,
           "retrieved_documents": [
             "glossary:retail_orders_m2_f2",
             "semantic:retail_orders_m2_f2",
@@ -241,7 +241,7 @@
             ]
           }
         ],
-        "latency_ms": 34.13800010457635,
+        "latency_ms": 97.98279963433743,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"
@@ -254,7 +254,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7039180890341347,
-          "latency_ms": 432.022700086236,
+          "latency_ms": 1056.1772999353707,
           "retrieved_documents": [
             "glossary:retail_orders_m3",
             "glossary:retail_order_items_m3",
@@ -272,7 +272,7 @@
           "recall_at_k": 0.3333333333333333,
           "rr_at_k": 0.25,
           "ndcg_at_k": 0.20210734650054757,
-          "latency_ms": 0.34529995173215866,
+          "latency_ms": 11.788100004196167,
           "retrieved_documents": [
             "glossary:retail_order_items_m3",
             "glossary:retail_order_items_m2",
@@ -291,7 +291,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 0.5,
           "ndcg_at_k": 0.5307212739772434,
-          "latency_ms": 432.81259993091226,
+          "latency_ms": 1061.4649001508951,
           "retrieved_documents": [
             "glossary:retail_order_items_m3",
             "glossary:retail_orders_m3",
@@ -309,7 +309,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 0.5,
           "ndcg_at_k": 0.5307212739772434,
-          "latency_ms": 442.10049975663424,
+          "latency_ms": 1078.9242004975677,
           "retrieved_documents": [
             "glossary:retail_order_items_m3",
             "glossary:retail_orders_m3",
@@ -355,7 +355,7 @@
             ]
           }
         ],
-        "latency_ms": 9.686000179499388,
+        "latency_ms": 10.019500274211168,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"
@@ -368,7 +368,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 420.3935996629298,
+          "latency_ms": 1487.3966998420656,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "semantic:retail_order_items_m2",
@@ -386,7 +386,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7039180890341347,
-          "latency_ms": 0.5504000000655651,
+          "latency_ms": 0.3296998329460621,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "glossary:retail_order_items_m3",
@@ -404,7 +404,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.9469024295259745,
-          "latency_ms": 421.4830002747476,
+          "latency_ms": 1490.2852000668645,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "semantic:retail_order_items_m2",
@@ -420,7 +420,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.9469024295259745,
-          "latency_ms": 430.8793004602194,
+          "latency_ms": 1725.91400006786,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "semantic:retail_order_items_m2",
@@ -441,7 +441,7 @@
           "retail.order_items"
         ],
         "actual_joins": [],
-        "latency_ms": 9.847499895840883,
+        "latency_ms": 354.45159999653697,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"
@@ -454,7 +454,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 378.66399995982647,
+          "latency_ms": 1145.9542997181416,
           "retrieved_documents": [
             "glossary:retail_products_m3",
             "semantic:retail_products_m3",
@@ -472,7 +472,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 1.0,
-          "latency_ms": 0.3058002330362797,
+          "latency_ms": 0.3869999200105667,
           "retrieved_documents": [
             "glossary:retail_products_m3",
             "semantic:retail_products_m3",
@@ -488,7 +488,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 1.0,
-          "latency_ms": 379.29439963772893,
+          "latency_ms": 1160.7742998749018,
           "retrieved_documents": [
             "glossary:retail_products_m3",
             "semantic:retail_products_m3",
@@ -504,7 +504,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 1.0,
-          "latency_ms": 387.05450017005205,
+          "latency_ms": 1189.5211995579302,
           "retrieved_documents": [
             "glossary:retail_products_m3",
             "semantic:retail_products_m3",
@@ -548,7 +548,7 @@
             ]
           }
         ],
-        "latency_ms": 7.028500083833933,
+        "latency_ms": 29.754200018942356,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"
@@ -561,7 +561,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7039180890341347,
-          "latency_ms": 328.86030012741685,
+          "latency_ms": 938.7620002962649,
           "retrieved_documents": [
             "glossary:retail_payments_m2_f1",
             "glossary:retail_payments_m3_f1",
@@ -579,7 +579,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 0.3451998345553875,
+          "latency_ms": 0.6804000586271286,
           "retrieved_documents": [
             "glossary:retail_payments_m2_f1",
             "semantic:retail_payments_m2_f1",
@@ -597,7 +597,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 329.39219987019897,
+          "latency_ms": 940.7359003089368,
           "retrieved_documents": [
             "glossary:retail_payments_m2_f1",
             "semantic:retail_payments_m2_f1",
@@ -615,7 +615,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 336.94239938631654,
+          "latency_ms": 1022.2604004666209,
           "retrieved_documents": [
             "glossary:retail_payments_m2_f1",
             "semantic:retail_payments_m2_f1",
@@ -661,7 +661,7 @@
             ]
           }
         ],
-        "latency_ms": 6.62099989131093,
+        "latency_ms": 61.560200061649084,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"
@@ -674,7 +674,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 437.0030998252332,
+          "latency_ms": 810.7249001041055,
           "retrieved_documents": [
             "glossary:retail_payments_m3_f1",
             "semantic:retail_payments_m3_f1",
@@ -692,7 +692,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.6713860725233041,
-          "latency_ms": 0.322599895298481,
+          "latency_ms": 1.132899895310402,
           "retrieved_documents": [
             "semantic:retail_payments_m3_f1",
             "glossary:retail_payments_m2_f1",
@@ -710,7 +710,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 437.64910008758307,
+          "latency_ms": 811.749099753797,
           "retrieved_documents": [
             "semantic:retail_payments_m3_f1",
             "glossary:retail_payments_m3_f1",
@@ -728,7 +728,7 @@
           "recall_at_k": 0.6666666666666666,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.7653606369886217,
-          "latency_ms": 446.23030023649335,
+          "latency_ms": 821.9570997171104,
           "retrieved_documents": [
             "semantic:retail_payments_m3_f1",
             "glossary:retail_payments_m3_f1",
@@ -763,7 +763,7 @@
             ]
           }
         ],
-        "latency_ms": 9.403999894857407,
+        "latency_ms": 9.033400099724531,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"
@@ -776,7 +776,7 @@
           "recall_at_k": 0.75,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.787702056960637,
-          "latency_ms": 419.0445998683572,
+          "latency_ms": 755.2474997937679,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "semantic:retail_order_items_m2",
@@ -794,7 +794,7 @@
           "recall_at_k": 0.75,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.787702056960637,
-          "latency_ms": 0.5393000319600105,
+          "latency_ms": 0.39299996569752693,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "schema:retail.products",
@@ -812,7 +812,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.9047172294870751,
-          "latency_ms": 419.67839980497956,
+          "latency_ms": 756.6374996677041,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "glossary:retail_order_items_m3",
@@ -828,7 +828,7 @@
           "recall_at_k": 1.0,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.9047172294870751,
-          "latency_ms": 428.73660009354353,
+          "latency_ms": 777.8670997358859,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "glossary:retail_order_items_m3",
@@ -861,7 +861,7 @@
             ]
           }
         ],
-        "latency_ms": 9.912499692291021,
+        "latency_ms": 22.247300017625093,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"
@@ -874,7 +874,7 @@
           "recall_at_k": 0.75,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.787702056960637,
-          "latency_ms": 368.92980011180043,
+          "latency_ms": 876.9228998571634,
           "retrieved_documents": [
             "schema:retail.order_items",
             "schema:retail.orders",
@@ -892,7 +892,7 @@
           "recall_at_k": 0.0,
           "rr_at_k": 0,
           "ndcg_at_k": 0.0,
-          "latency_ms": 0.336499884724617,
+          "latency_ms": 0.3518001176416874,
           "retrieved_documents": [
             "glossary:retail_order_items_m2",
             "semantic:retail_order_items_m2",
@@ -913,7 +913,7 @@
           "recall_at_k": 0.5,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.5585075862632192,
-          "latency_ms": 370.314700063318,
+          "latency_ms": 878.9813001640141,
           "retrieved_documents": [
             "schema:retail.orders",
             "semantic:retail_order_items_m2",
@@ -932,7 +932,7 @@
           "recall_at_k": 0.5,
           "rr_at_k": 1.0,
           "ndcg_at_k": 0.5585075862632192,
-          "latency_ms": 377.4104006588459,
+          "latency_ms": 911.8345999158919,
           "retrieved_documents": [
             "schema:retail.orders",
             "semantic:retail_order_items_m2",
@@ -979,7 +979,7 @@
             ]
           }
         ],
-        "latency_ms": 48.88499993830919,
+        "latency_ms": 34.097000025212765,
         "enriched_semantic_rule_recall": null
       },
       "rerank_method": "rrf_only"
@@ -992,7 +992,7 @@
           "recall_at_k": 0.5,
           "rr_at_k": 0.5,
           "ndcg_at_k": 0.4144299250118475,
-          "latency_ms": 438.27820010483265,
+          "latency_ms": 860.637899953872,
           "retrieved_documents": [
             "glossary:customer_city",
             "semantic:retail_orders_m2_f2",
@@ -1011,7 +1011,7 @@
           "recall_at_k": 0.5,
           "rr_at_k": 0.5,
           "ndcg_at_k": 0.4144299250118475,
-          "latency_ms": 0.4233000800013542,
+          "latency_ms": 1.1880998499691486,
           "retrieved_documents": [
             "glossary:customer_city",
             "glossary:retail_orders_m2_f2",
@@ -1030,7 +1030,7 @@
           "recall_at_k": 0.5,
           "rr_at_k": 0.5,
           "ndcg_at_k": 0.44149241373678083,
-          "latency_ms": 439.2202002927661,
+          "latency_ms": 871.7202004045248,
           "retrieved_documents": [
             "glossary:customer_city",
             "glossary:retail_orders_m2_f2",
@@ -1049,7 +1049,7 @@
           "recall_at_k": 0.5,
           "rr_at_k": 0.5,
           "ndcg_at_k": 0.44149241373678083,
-          "latency_ms": 448.47980001941323,
+          "latency_ms": 886.546699795872,
           "retrieved_documents": [
             "glossary:customer_city",
             "glossary:retail_orders_m2_f2",
@@ -1085,7 +1085,7 @@
             ]
           }
         ],
-        "latency_ms": 8.26859986409545,
+        "latency_ms": 9.683600161224604,
         "enriched_semantic_rule_recall": 1.0
       },
       "rerank_method": "rrf_only"

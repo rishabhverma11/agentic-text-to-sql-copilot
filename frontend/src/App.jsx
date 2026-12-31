@@ -650,7 +650,7 @@ export default function App() {
 
               {message.result && <div className="query-results">
                 <strong>Query results</strong>
-                <p className="small">{message.result.returned_row_count} rows returned ? {message.result.duration_ms} ms{message.result.truncated ? ' ? Results truncated' : ''}</p>
+                <p className="small">{message.result.returned_row_count} rows returned | {message.result.duration_ms} ms{message.result.truncated ? ' | Results truncated' : ''}</p>
                 <div className="table-scroll"><table>
                   <thead><tr>{message.result.columns.map((column, i) => <th key={i}>{column}</th>)}</tr></thead>
                   <tbody>{message.result.rows.map((row, i) => <tr key={i}>{row.map((value, j) => <td key={j}>{value === null ? 'NULL' : String(value)}</td>)}</tr>)}</tbody>

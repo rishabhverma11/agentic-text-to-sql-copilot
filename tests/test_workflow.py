@@ -1,6 +1,6 @@
 import sqlite3
 from contextlib import closing, nullcontext
-from uuid import uuid4
+from uuid import UUID, uuid4
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -212,3 +212,24 @@ def test_busy_workflow_fails_promptly(app_client):
     with workflow_lock:
         assert ask(client).status_code == 409
     assert not calls
+
+
+def test_oversized_request_has_safe_observability_headers(app_client, caplog):
+    client, calls = app_client
+    with caplog.at_level("INFO", logger="ledgerai"):
+        response = client.post("/api/chat", content="x" * 16001)
+    assert response.status_code == 413
+    assert UUID(response.headers["X-Request-ID"])
+    assert response.headers["Cache-Control"] == "no-store"
+    assert '"status_code": 413' in caplog.text and not calls
+
+
+def test_legacy_debug_flag_cannot_log_question_or_sql(app_client, monkeypatch, capsys, caplog):
+    client, _ = app_client
+    monkeypatch.setenv("LEDGER_DEBUG_SQL", "true")
+    question = "Average product price for private customer marker-7259"
+    with caplog.at_level("INFO", logger="ledgerai"):
+        response = ask(client, question).json()
+    output = capsys.readouterr().out + caplog.text
+    assert response["status"] == "awaiting_approval"
+    assert question not in output and response["sql"] not in output

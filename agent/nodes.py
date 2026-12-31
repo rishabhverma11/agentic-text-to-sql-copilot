@@ -1,4 +1,3 @@
-import os
 import httpx
 import re
 
@@ -27,17 +26,6 @@ from agent.sql_validation import (
 )
 
 from rag.retrieve import retrieve
-
-
-# ----------------------------------
-# Local debugging
-# ----------------------------------
-
-def debug(*values):
-
-    if os.getenv("LEDGER_DEBUG_SQL", "false").lower() == "true":
-
-        print(*values, flush=True)
 
 
 # ----------------------------------
@@ -121,13 +109,6 @@ def resolve_question(state: AgentState) -> dict:
 
             raise ValueError("Empty rewritten question.")
 
-        debug("\nOriginal question:", state["question"])
-
-        debug("Resolved question:", question)
-
-        debug("Memory preference:", preference)
-
-        debug("History turns:", len(history))
 
         return {
 
@@ -146,7 +127,6 @@ def resolve_question(state: AgentState) -> dict:
         TypeError
     ) as exc:
 
-        debug("Memory error:", type(exc).__name__)
 
         return {
 
@@ -223,7 +203,6 @@ def classify_intent_node(state: AgentState) -> dict:
             state["question"]
         )
 
-        debug("\nIntent:", result.intent)
 
         return {
 
@@ -240,10 +219,6 @@ def classify_intent_node(state: AgentState) -> dict:
         TypeError
     ) as exc:
 
-        debug(
-            "Classification error:",
-            type(exc).__name__
-        )
 
         return {
 
@@ -316,9 +291,6 @@ def retrieve_context(state: AgentState) -> dict:
             state["question"], state.get("owner")
         )
 
-        debug("\nRAG status:", context.get("status"))
-
-        debug("Retrieved tables:", context.get("tables"))
 
         return {
 
@@ -429,19 +401,6 @@ def plan_query(state: AgentState) -> dict:
 
         )
 
-        debug("\n========== SQL PLANNING ==========")
-
-        debug("Planning status:", result.get("status"))
-
-        plan = result.get("sql_plan", {})
-
-        debug("Selected metric:", plan.get("metric"))
-
-        debug("Selected tables:", plan.get("tables"))
-
-        debug("Selected columns:", plan.get("select_columns"))
-
-        debug("Group by:", plan.get("group_by"))
 
         return result
 
@@ -455,20 +414,6 @@ def plan_query(state: AgentState) -> dict:
         SQLAlchemyError
     ) as exc:
 
-        debug(
-            "Planning error:",
-            type(exc).__name__
-        )
-
-        debug(
-
-            "Planning details:",
-
-            str(exc) if isinstance(exc, ValueError)
-
-            else "Backend error."
-
-        )
 
         return {
 
@@ -497,16 +442,6 @@ def generate_sql_node(state: AgentState) -> dict:
 
     previous_sql = state.get("sql_candidate", "")
 
-    debug("\n========== SQL GENERATION ==========")
-
-    debug("Attempt:", attempts)
-
-    debug("Previous validation error:", repr(feedback))
-
-    debug(
-        "Generation mode:",
-        "Repair requested" if feedback else "LLM generation"
-    )
 
     try:
 
@@ -524,9 +459,6 @@ def generate_sql_node(state: AgentState) -> dict:
 
             raise ValueError("Empty SQL candidate.")
 
-        debug("\nGenerated SQL candidate:")
-
-        debug(candidate)
 
         return {
 
@@ -547,13 +479,6 @@ def generate_sql_node(state: AgentState) -> dict:
         TypeError
     ) as exc:
 
-        debug("SQL generation error:", type(exc).__name__)
-
-        debug(
-            "Generation details:",
-            str(exc) if isinstance(exc, ValueError)
-            else "Backend error."
-        )
 
         return {
 
@@ -574,13 +499,6 @@ def generate_sql_node(state: AgentState) -> dict:
 
 def validate_sql_node(state: AgentState) -> dict:
 
-    debug("\n========== SQL VALIDATION ==========")
-
-    debug("Attempt:", state.get("sql_attempts", 0))
-
-    debug("Validating candidate:")
-
-    debug(state["sql_candidate"])
 
     try:
 
@@ -592,9 +510,6 @@ def validate_sql_node(state: AgentState) -> dict:
 
         )
 
-        debug("Validation result: PASSED")
-
-        debug("Validated SQL:", validated_sql)
 
         return {
 
@@ -613,9 +528,6 @@ def validate_sql_node(state: AgentState) -> dict:
 
     except SQLValidationError as exc:
 
-        debug("Validation result: FAILED")
-
-        debug("Validation reason:", str(exc))
 
         return {
 
@@ -631,10 +543,6 @@ def validate_sql_node(state: AgentState) -> dict:
 
     except (ValueError, KeyError, TypeError) as exc:
 
-        debug(
-            "Validator internal error:",
-            type(exc).__name__
-        )
 
         return {
 
@@ -689,11 +597,6 @@ def finish_turn(state: AgentState) -> dict:
 
     history = history[-8:]
 
-    debug("\n========== MEMORY CHECKPOINT ==========")
-
-    debug("Final status:", state.get("status"))
-
-    debug("Conversation turns:", len(history))
 
     return {
 

@@ -25,3 +25,16 @@ def test_only_transient_http_errors_retry(monkeypatch,status,expected):
     with pytest.raises(httpx.HTTPStatusError):
         request_json("POST","http://localhost/test")
     assert len(calls) == expected
+
+
+def test_model_transport_timeout_is_bounded(monkeypatch):
+    calls = []
+    def timeout(*args, **kwargs):
+        calls.append(kwargs["timeout"])
+        raise httpx.ReadTimeout("private transport details")
+    monkeypatch.setattr(httpx, "request", timeout)
+    monkeypatch.setattr("agent.http_client.time.sleep", lambda seconds: None)
+    with pytest.raises(httpx.ReadTimeout):
+        request_json("POST", "http://localhost/test", timeout=7)
+    assert len(calls) == 2
+    assert all(item.read == 7 and item.connect == 5 for item in calls)
