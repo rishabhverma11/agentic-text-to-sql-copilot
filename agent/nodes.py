@@ -180,7 +180,7 @@ def validate_question(state: AgentState) -> dict:
         }
 
     if re.search(r"\b(insert\s+into|update\s+\w+\s+set|delete\b|drop\b|truncate\b|alter\s+table|grant\b|revoke\b)" , question, re.I):
-        return {"question": question, "intent": "write_request", "status": "rejected_write", "message": "LedgerAI is read-only. Database modifications are not permitted."}
+        return {"question": question, "intent": "write_request", "status": "rejected_write", "message": "Agentic Text to SQL Copilot is read-only. Database modifications are not permitted."}
 
     return {
 
@@ -241,12 +241,12 @@ def respond_without_rag(state: AgentState) -> dict:
     responses = {
 
         "greeting": (
-            "Hello! I am LedgerAI. "
+            "Hello! I am Agentic Text to SQL Copilot. "
             "How can I help you explore your retail data?"
         ),
 
         "write_request": (
-            "LedgerAI is read-only. "
+            "Agentic Text to SQL Copilot is read-only. "
             "Database modifications are not permitted."
         ),
 

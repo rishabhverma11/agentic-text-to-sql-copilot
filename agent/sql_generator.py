@@ -280,7 +280,7 @@ def generate_sql(
 
 
     system_prompt = """
-    You are a PostgreSQL SQL generator for LedgerAI.
+    You are a PostgreSQL SQL generator for Agentic Text to SQL Copilot.
 
     Convert the validated SQL plan into exactly
     one read-only SELECT statement.

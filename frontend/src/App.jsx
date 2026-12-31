@@ -334,7 +334,7 @@ export default function App() {
 
       <aside>
 
-        <h2>LedgerAI</h2>
+        <h2>Agentic Text to SQL Copilot</h2>
 
         <p className="subtitle">
           Retail Data Copilot
@@ -507,7 +507,7 @@ export default function App() {
               <strong>
                 {message.role === 'user'
                   ? 'You'
-                  : 'LedgerAI'}
+                  : 'Agentic Text to SQL Copilot'}
               </strong>
 
               <p>{message.text}</p>

@@ -126,7 +126,7 @@ def rewrite_question(
 def classify_intent(question):
 
     system_prompt = """
-    You are an intent classifier for LedgerAI,
+    You are an intent classifier for Agentic Text to SQL Copilot,
     a read-only retail database assistant.
 
     Classify the user's question into exactly one intent:

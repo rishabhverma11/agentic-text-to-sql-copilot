@@ -225,7 +225,7 @@ def select_plan(question, columns, rules, glossary):
     }
 
     system_prompt = """
-    You are the SQL planning assistant for LedgerAI.
+    You are the SQL planning assistant for Agentic Text to SQL Copilot.
 
     Select approved business rules to answer
     the user's question.

@@ -1,4 +1,4 @@
-# LedgerAI
+# Agentic Text to SQL Copilot
 
 An agentic Text-to-SQL copilot for business users, built with FastAPI, React, PostgreSQL/pgvector, Ollama and LangGraph. It retrieves approved business definitions, creates a structured plan, validates SQL independently, asks for human approval and executes through a SELECT-only database role.
 
