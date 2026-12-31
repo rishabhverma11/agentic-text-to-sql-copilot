@@ -1,0 +1,14 @@
+{$DEMO_DOMAIN} {
+    # Match the real socket peer. Do not trust client-supplied forwarding headers.
+    @blocked not remote_ip {$DEMO_ALLOWED_CIDRS}
+    respond @blocked "This demo requires an invitation." 403
+
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+    }
+
+    # Preserve the API's Bearer token header. nginx forwards /api to FastAPI.
+    reverse_proxy frontend:8080
+}

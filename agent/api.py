@@ -25,7 +25,7 @@ from agent.memory import (DEFAULT_OWNER, namespace, thread_config, get_preferenc
 from agent.observability import event, measured, request_context, metrics, metrics_lock
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
-app = FastAPI(title="Agentic Text to SQL Copilot")
+app = FastAPI(title="Agentic Text-to-SQL Copilot")
 origins = [x.strip() for x in os.getenv("LEDGER_CORS_ORIGINS", "").split(",") if x.strip()]
 if origins:
     app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET","POST","PUT","DELETE"], allow_headers=["Authorization","Content-Type"])

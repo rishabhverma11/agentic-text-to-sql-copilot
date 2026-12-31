@@ -1,0 +1,49 @@
+# Optional single-VM demo. Apply AFTER compose.yaml and compose.local.yaml.
+# This exposes HTTPS; use only after publication approval and a firewall review.
+x-demo-runtime: &demo-runtime
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  postgres:
+    <<: *demo-runtime
+
+  ollama:
+    <<: *demo-runtime
+
+  backend:
+    <<: *demo-runtime
+
+  frontend:
+    <<: *demo-runtime
+    ports: !reset []
+
+  gateway:
+    <<: *demo-runtime
+    image: caddy:2.10.2-alpine
+    environment:
+      DEMO_DOMAIN: ${DEMO_DOMAIN:?Set the approved demo DNS hostname}
+      DEMO_ALLOWED_CIDRS: ${DEMO_ALLOWED_CIDRS:?Set reviewer IP ranges; never use an unrestricted range}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - gateway_data:/data
+      - gateway_config:/config
+    depends_on:
+      frontend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  gateway_data:
+  gateway_config:

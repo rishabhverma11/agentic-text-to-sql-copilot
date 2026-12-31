@@ -22,8 +22,13 @@ def scan():
                 secrets[f"{key} password"] = password
     rules = {
         "private-key": rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----",
-        "aws-access-key": rb"AKIA[0-9A-Z]{16}",
+        "aws-access-key": rb"(?:AKIA|ASIA)[0-9A-Z]{16}",
         "openai-key": rb"sk-(?:proj-)?[A-Za-z0-9_-]{40,}",
+        "github-token": rb"(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{40,})",
+        "gitlab-token": rb"glpat-[A-Za-z0-9_-]{20,}",
+        "slack-token": rb"xox[baprs]-[A-Za-z0-9-]{20,}",
+        "google-api-key": rb"AIza[A-Za-z0-9_-]{35}",
+        "huggingface-token": rb"hf_[A-Za-z0-9]{30,}",
     }
     findings = []
     def inspect(label, content):
