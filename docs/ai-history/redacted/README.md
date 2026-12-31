@@ -1,0 +1,9 @@
+# Selected genuine Codex snapshot
+
+codex-visible-transcript.md was selected directly from the primary LedgerAI local Codex JSONL session using scripts/export_visible_history.py. codex-visible-manifest.json records the actual source basename, SHA-256 of that source snapshot, export time, observed model label, original visible timestamps, redactions and omitted record counts. It contains 31 user/visible assistant messages through 2026-12-30T11:33:53.831Z. These are source timestamps, not invented development dates.
+
+The assistant read the complete selected transcript and checked it for known credentials, email addresses, local personal paths and hidden records. Email and path substitutions are disclosed in the manifest. Historical messages saying exports were unavailable were preserved: a later check found this local source. The export is a partial snapshot of an ongoing session. It omits all tool payloads, private reasoning, hidden instructions, account metadata, injected page/environment context and separate internal approval-review sessions. Test outputs are recorded separately in EVALUATION_REPORT.md. This is not earlier ChatGPT history or a complete raw log.
+
+The raw source remains outside the repository. Intermediate review outputs remain ignored under ../exports/. The developer must review these selected files and authorize public release. The manifest's automatic-review warning is retained as generated. No push or publication is authorized by this local selection. Update the snapshot after the ongoing session ends if required, retaining a truthful manifest and all redaction/omission disclosures.
+
+Source-visible wording and whitespace are preserved, including a trailing space in the original start-server request. A file-specific .gitattributes rule exempts this transcript from whitespace-error checks; it does not exempt source code or the other documentation. No historical message was silently cleaned up to pass formatting checks.

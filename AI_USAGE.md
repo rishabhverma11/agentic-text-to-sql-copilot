@@ -6,7 +6,7 @@ The developer reports building LedgerAI incrementally with ChatGPT while learnin
 
 During the 2026-12-30 Codex-assisted session, the assistant read the repository and approved configuration, probed actual services, recorded an audit, changed existing modules, added tests and documentation, and executed the verification described in docs/EVALUATION_REPORT.md. The developer authorized Git initialization and supplied the commit identity. The baseline and subsequent local commits are real work from this session; the baseline is not the project's original development history. No Git history was rewritten and nothing was pushed.
 
-The exact ChatGPT models used before this session and exact Codex serving snapshot are unavailable from the repository and need developer review. Code present before the baseline cannot reliably be labeled human-written or AI-generated. New edits in this audit were Codex-assisted and require developer review; executing tests does not substitute for understanding them. No invented AI co-author identity has been added to commits.
+The exact ChatGPT models used before this session and independently attested Codex serving snapshot remain unavailable. A genuine local primary-session log labels its model gpt-6.1-sol; the export manifest records this observed label without claiming independent model attestation. Code present before the baseline cannot reliably be labeled human-written or AI-generated. New edits in this audit were Codex-assisted and require developer review; executing tests does not substitute for understanding them. No invented AI co-author identity has been added. New final-audit commits disclose AI assistance with an AI-Assisted-By trailer; older commits are preserved. A required challenge-specific Co-authored-by convention, if any, needs developer confirmation rather than an invented email or rewritten history.
 
 Verified development examples:
 
@@ -18,7 +18,11 @@ Verified development examples:
 - Real Qwen inference omitted city grouping. A test failed against independently written SQL; a catalog-based correction and regression test were added, then the five-case model run passed.
 - Real integration tests caught pg8000 timeout and PostgreSQL parameter-type issues in new code; these were corrected before successful reruns.
 
-The developer has yet to confirm a complete manual source review and final browser/video rehearsal. Genuine old ChatGPT/Codex session exports were not accessible through this task. See docs/ai-history/README.md for the required export process. Audit and evaluation documents are new reports, not original conversations.
+The final submission audit reran the exact five questions and trusted SQL, follow-up/preferences, database/security regressions, real-model prompt injection, optional reranking, dependencies, retrieval evaluation and a complete isolated Docker/browser workflow. It removed an unsafe optional debug printer, made 413 responses observable and corrected result metadata separators. The browser test uses installed Edge and Node built-ins; the export helper uses existing Python dependencies. No application redesign or additional runtime infrastructure was introduced.
+
+A later filesystem check recovered the genuine primary Codex session from local storage. scripts/export_visible_history.py selected 31 visible messages into docs/ai-history/redacted, preserving timestamps and recording a source-snapshot hash, actual model label, redactions and omissions. The assistant inspected this selected copy; private reasoning, hidden instructions, tools, account metadata and internal approval-review sessions were excluded. Earlier comments that exports were unavailable are retained as historical statements, followed by the correction. Three export privacy-boundary tests passed.
+
+The developer has yet to confirm a complete manual source review, public-release privacy review and video rehearsal/recording. Earlier ChatGPT exports were not recovered. The Codex snapshot ends before completion of this ongoing turn and is explicitly partial. See docs/ai-history/README.md for completion/export actions. Audit and evaluation documents are new reports, not original conversations.
 
 ## AI used by LedgerAI at runtime
 
@@ -26,4 +30,4 @@ The developer has yet to confirm a complete manual source review and final brows
 - Ollama nomic-embed-text:latest: 768-dimensional dense embeddings with query/document prefixes. Knowledge stores the installed model digest, not just a mutable tag.
 - Python BM25 and RRF are deterministic retrieval methods; SQL compilation, SQLGlot validation, human approval checks, database execution and simple answer formatting are deterministic Python/SQL.
 
-No OpenAI runtime API, paid model API, external MCP runtime agent or autonomous multi-agent system was added. Host Codex documentation tools are development assistance, not LedgerAI runtime integrations. All reported metrics are from actual runs; skipped checks are identified separately.
+No OpenAI runtime API, paid model API, external MCP runtime agent or autonomous multi-agent system was added. The host-provided OpenAI Docs skill was actually used for configuration guidance; it is a managed generic skill, not an invented repository-specific extension. Host command/file and documentation tools are development assistance, not LedgerAI runtime integrations. All reported metrics are from actual runs; skipped checks are identified separately.

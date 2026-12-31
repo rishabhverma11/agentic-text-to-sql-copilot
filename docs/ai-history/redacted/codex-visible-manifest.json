@@ -1,0 +1,26 @@
+{
+  "source_filename": "rollout-2026-12-30T14-53-07-01a2c642-a9c2-7333-8bbf-27fee1e1f278.jsonl",
+  "source_snapshot_sha256": "5e2209c0e45b9f2fd67845dc88e78b39d092d31a3d443ae9c8e090d047d844de",
+  "exported_at_utc": "2026-12-30T11:36:35.877376+00:00",
+  "source_model_labels": [
+    "gpt-6.1-sol"
+  ],
+  "model_label_note": "Observed log labels; not independent attestation of a serving snapshot.",
+  "visible_message_count": 31,
+  "first_visible_timestamp": "2026-12-30T09:23:11.151Z",
+  "last_visible_timestamp": "2026-12-30T11:33:53.831Z",
+  "automatic_redactions": {
+    "configured credential": 0,
+    "email address": 1,
+    "[WORKSPACE]": 4,
+    "[USER_HOME]": 1
+  },
+  "omissions": {
+    "non-message records, including tools/reasoning/metadata": 767,
+    "hidden or unrecognized message roles/phases": 8,
+    "injected environment/project instructions": 3
+  },
+  "scope": "Only this LedgerAI primary session snapshot. No internal review sessions or earlier ChatGPT sessions.",
+  "tool_omission_reason": "Tool payloads can contain credentials/local data. Actual test evidence is separately reported.",
+  "privacy_review": "Automatic redaction requires human public-release review; output is ignored by Git by default."
+}

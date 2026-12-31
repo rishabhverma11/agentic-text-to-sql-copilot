@@ -64,6 +64,8 @@ docker compose --env-file .env.example build
 .\.venv\Scripts\python.exe scripts/verify_deployment.py
 ```
 
+For the optional real-browser check, use Node 24+ and installed Edge/Chrome, then run `python scripts/verify_deployment.py --browser`. Set LEDGER_BROWSER_EXECUTABLE to the browser executable if it is not in a detected standard location. The verifier uses Node's built-in WebSocket/CDP support; no browser automation package or runtime service is added. It tests SQL preview, approval/result rendering, reload/history, preference persistence, new conversations, rejection and preference removal against only the temporary stack. Its own hidden headless browser is closed afterward; its profile and screenshot stay in ignored artifacts for private review. The final audit ran this check successfully.
+
 The verifier uses a random separate Compose project, example-only credentials, separate temporary volumes, no host PostgreSQL port, and a random localhost frontend port. It checks fresh startup, repeat initialization, actual ingestion, authenticated readiness, nginx/API communication, real customer COUNT approval/execution and write rejection, then removes only its own test project/volumes. It does not target the existing installation. Image builds and this complete fresh-stack verification succeeded; see EVALUATION_REPORT.md.
 
 ## Troubleshooting and request inspection

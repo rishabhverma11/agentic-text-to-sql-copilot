@@ -1,3 +1,4 @@
 *.sh text eol=lf
 Dockerfile text eol=lf
 *.py text eol=lf
+docs/ai-history/redacted/codex-visible-transcript.md text eol=lf -whitespace

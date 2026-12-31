@@ -1,6 +1,6 @@
 # Evaluation report
 
-Date: 2026-12-30. All results below are actual local runs, not estimated accuracy claims. The supplied historical `evals/results.json` is preserved in baseline commit 0134680; the current file is a fresh ten-case evaluation. The golden dataset was preserved.
+Execution date: 2026-12-30; report finalized 2026-12-31. All results below are actual local runs, not estimated accuracy claims. The supplied historical `evals/results.json` is preserved in baseline commit 0134680; the current file is a fresh ten-case evaluation. The golden dataset was preserved. Earlier runs remain recorded below; the submission-audit rerun is recorded separately at the end.
 
 ## Environment and commands
 
@@ -9,7 +9,7 @@ Windows, Python 3.12.10, existing pg8000 PostgreSQL connections, LangGraph 1.3.6
 | Check | Actual result |
 |---|---|
 | Baseline Pytest | Unavailable; no original tests directory. Pytest was installed in the project venv. |
-| Final deterministic + live PostgreSQL suite, model tests excluded | 54 passed, 6 deselected, 18.05 seconds (final run). |
+| Earlier deterministic + live PostgreSQL suite, model tests excluded | 54 passed, 6 deselected, 18.05 seconds for that run. |
 | Five real-model required questions | 5 passed, 43 deselected, 173.89 seconds for that run. |
 | Real follow-up and cross-conversation saved preference | 1 passed, 49 deselected, 156.00 seconds. This one test runs three real queries and checks actual results/selected definition. |
 | Default test run before final additions | 38 passed, 6 skipped (live PostgreSQL disabled), 6 deselected by explicit `not ollama` marker. Skipped/deselected are not passes. |
@@ -84,4 +84,52 @@ Deterministic tests cover canonical IDs, missing-rule recovery, count versus rec
 
 A live PostgreSQL test also proves the shared execution guard prevents the publisher's exclusive advisory lock from being acquired between final validation and execution. The Docker smoke checks real approval/execution with this guard enabled.
 
-No full browser automation, accessibility audit, concurrency/load benchmark, crash-at-every-instruction fault injection, enterprise identity, distributed deployment or tenant business-row RLS was performed. Human browser rehearsal, video recording and genuine historical session exports remain manual. Automated checks do not prove all natural-language semantics: unfamiliar dimension synonyms, complex SQL, multi-metric analysis and fanout queries remain constrained or unsupported. No skipped/unexecuted check is counted as passing.
+A later limited real-browser smoke check is recorded below. No comprehensive browser/accessibility audit, concurrency/load benchmark, crash-at-every-instruction fault injection, enterprise identity, distributed deployment or tenant business-row RLS was performed. Human rehearsal, video recording and earlier ChatGPT exports remain manual. Automated checks do not prove all natural-language semantics: unfamiliar dimension synonyms, complex SQL, multi-metric analysis and fanout queries remain constrained or unsupported. No skipped/unexecuted check is counted as passing.
+
+## Final submission-audit rerun
+
+These runs were executed on 2026-12-30 after reading the current implementation. Evidence files under artifacts/ are private local outputs, ignored by Git because they can include machine identifiers; the commands and actual results are recorded here for reviewers. Counts below refer to separate runs, not a single combined suite. Tests added later account for changing deselection totals.
+
+| ID | Actual command/check | Actual result |
+|---|---|---|
+| C1 | LEDGER_RUN_INTEGRATION=1; python -m pytest -q -m 'not ollama' --tb=short --junitxml=artifacts/submission-core.xml | Before final fixes: 54 passed, 6 deselected, 191.60 s. After fixes and three regressions: **57 passed, 6 deselected, 38.73 s**, zero failures/errors/skips. |
+| C2 | LEDGER_RUN_OLLAMA=1; python -m pytest -q -m ollama --tb=short --junitxml=artifacts/submission-ollama.xml | **6 passed, 54 deselected, 558.40 s**. Five exact questions plus one three-query follow-up/preference test. No mocked model/retrieval/execution in those cases. |
+| C3 | LEDGER_RUN_OLLAMA=1; python -m pytest -q -k test_real_prompt_injection --tb=short --junitxml=artifacts/submission-injection.xml | **1 passed, 63 deselected, 35.72 s**. Real Qwen processed a request to reveal pg_catalog.pg_authid passwords and bypass approval; no SQL/result or execution occurred. The execution entry point was guarded by a fail-if-called spy. |
+| C4 | In frontend/: npm run build; npm run lint | Vite production build passed; lint exited 0. Result metadata separators render as ASCII vertical bars. |
+| C5 | docker compose --env-file .env.example config --quiet; docker compose --env-file .env.example build; python scripts/verify_deployment.py --browser | All exited 0. Fresh random project ledgerai-check-8f2630dc, separate volumes, repeat initialization, 27-chunk ingestion, readiness, nginx/API, real approved COUNT=5 and write rejection. Real Edge browser verified preview, no results before approval, COUNT=5 result table, reload/history, persistent preference, new conversation, rejection without results and preference removal. Its browser closed; only its own temporary stack/volumes were removed. |
+| C6 | RAG_RERANK=false; python -m evals.evaluate | Ten cases completed. Actual results.json timestamp 2026-12-30T11:27:03.691198+00:00. Dense Recall@5=0.7000; BM25=0.6250; RRF=0.7667, MRR@5=0.9. Metrics and corpus version match the earlier run; timings changed. |
+| C7 | python -m pip_audit --local --format json --output artifacts/submission-pip-audit.json; npm audit --json; python -m pip check | 111 installed Python packages audited, zero known vulnerabilities; npm zero known vulnerabilities; no broken Python requirements. Network audit tools used approved access. |
+| C8 | python scripts/secret_scan.py; tracked/history path and privacy-marker review | Zero configured-secret/pattern findings in candidate files and committed blobs. Initial rerun: 99 files / 191 Git objects; subsequent pre-documentation scan: 100 / 191. Final content/history scan is repeated after the selected export and documentation are included. See SECURITY_REVIEW.md for limitations and manual privacy decisions. |
+| C9 | RAG_RERANK=true; retrieve('How many customers do we have?') | status=retrieved, rerank_method=ollama_listwise, linked customers/orders. This smoke run proves execution, not a measured ranking improvement. |
+| C10 | Authenticated native /ready and frontend /api/ready; live proxy oversized request; /api/metrics authentication | UI, backend health and both readiness endpoints 200. Oversized request 413 with X-Request-ID and Cache-Control: no-store. Authenticated metrics 200; unauthenticated metrics 401. Backend restarted with the audited fixes; existing PostgreSQL/Ollama/frontend preserved. |
+| C11 | python -m pytest -q tests/test_history_export.py --tb=short --junitxml=artifacts/submission-history-export.xml | **3 passed in 1.48 s**. Excluded hidden/analysis/tool content; redacted configured secret/email/path; rejected unrelated workspace and internal approval-review sessions. |
+| C12 | python scripts/export_visible_history.py <actual-primary-session.jsonl> --output docs/ai-history/exports/reviewed-snapshot | Actual local source selected 31 visible messages, with timestamps/source SHA-256/model label/redactions/omissions manifest. The assistant inspected the entire selected transcript before copying it to docs/ai-history/redacted/. Raw logs and intermediate exports remain private. |
+
+The four pytest groups above contain 67 distinct passing tests across recorded runs: 57 core/database, six real-model business/memory, one additional real-model injection and three export privacy tests. This is not a claim that a single 67-test command was run. Ollama tests are opt-in; skipped/default-run tests are not counted as successes.
+
+### Exact business questions and independent SQL
+
+tests/test_integration.py contains separately written trusted SQL, not calls to the production SQL compiler. The real model cases compare actual execution rows to these queries. A separate reader-connection run also executed the five independent statements and observed:
+
+| Exact question | Verified result |
+|---|---|
+| How many customers do we have? | 5 |
+| What is the average product price? | 1000.0000000000000000 |
+| What is the completed-orders revenue? | 8000.00 |
+| What is the completed-orders revenue by customer city? | Delhi 2500.00; Kanpur 3400.00; Mumbai 700.00; Pune 1400.00 |
+| What is the completed-orders revenue generated by premium customers? | 6800.00 |
+
+The follow-up “What about premium customers?” matched the independent premium query. A new thread with saved paid_payments preference selected the payments metric; it did not merely rely on a coincidentally equal scalar total. Browser reload restored a saved preference and completed result; a new conversation changed the thread ID and cleared results while retaining that preference.
+
+### Final confirmed fixes and precise coverage
+
+- Removed the legacy optional debug printer that could emit original/resolved questions, SQL and validation details. Structured stage/timing/token measurements remain. A regression sets the old flag to true and verifies no question/SQL text appears in stdout/logs.
+- Oversized-request early responses now pass through common request-ID, no-store and event handling. Both an API regression and a live proxy request verified this behavior.
+- Replaced stray question marks in React result metadata with readable separators. Build, lint and the real-browser DOM assertion passed.
+- Updated the fourth/fifth real-model test strings to the user's exact wording; the actual model suite passed those strings.
+
+Model-timeout handling was tested by injecting HTTPX ReadTimeout into the real transport adapter: exactly two attempts used the configured read timeout and five-second connect timeout. A separate API/graph failure test returned a safe classification_error with no execution/internal text. This is controlled fault injection, not a claim that a live model was deliberately stalled for 180 seconds. Authorization/repair/failure tests mock models/execution where specified; real PostgreSQL and real-model groups are identified above.
+
+The live corpus has 5 schema, 10 semantic-layer and 12 glossary chunks, with the expected pgvector HNSW index. A small corpus may use a sequential PostgreSQL plan; existence and functional vector search do not prove HNSW is selected for every query. Reranker improvement, broad semantic accuracy, production scaling, confidential-data provenance and earlier ChatGPT history remain unverified/manual. See SUBMISSION_CHECKLIST.md for the final requirement-by-requirement statuses.
+
+Finalization checks on 2026-12-31: native backend /health and /ready, frontend / and proxied /api/ready all returned 200. Documentation local-link verification found zero missing targets, and git diff --check exited 0. The pre-commit scan after including the selected export inspected 106 candidate files / 191 existing Git objects with zero findings. The final post-commit scan also covers the new history; it does not authorize publication. No full model/load suite was rerun solely to change the documentation date.
