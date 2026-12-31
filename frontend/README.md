@@ -1,4 +1,4 @@
-# LedgerAI frontend
+# Agentic Text-to-SQL Copilot frontend
 
 The existing React/Vite design is preserved. App.jsx calls authenticated FastAPI endpoints through the Vite development proxy and nginx in Docker. The token stays in React memory; only a conversation UUID is stored in localStorage.
 

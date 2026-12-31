@@ -1,5 +1,7 @@
 # Deployment
 
+For the current reviewer guide, use README.md. Optional public hosting is documented separately in [PUBLIC_DEMO_DEPLOYMENT.md](PUBLIC_DEMO_DEPLOYMENT.md), with `compose.public.yaml` applied after both local files. Its gateway checks do not establish live cloud/TLS readiness. The detailed [AWS production proposal](AWS_PRODUCTION_ARCHITECTURE.md) is not deployed.
+
 ## Docker-only reviewer path
 
 For a new checkout, use the primary README commands:
@@ -10,6 +12,8 @@ docker compose -f compose.yaml -f compose.local.yaml up --build -d
 ```
 
 Only Git and Docker/Compose are required on the host. setup creates private random .env values without overwriting a working file. The local override runs Ollama with a named model-cache volume, pulls the configured planning/embedding models, ingests the supplied approved knowledge, then starts the backend/frontend. PostgreSQL and Ollama have no host ports in this mode; only the localhost frontend port is published. Model setup and ingestion are one-shot jobs expected to exit 0. LEDGER_HTTP_PORT changes the default 8080 binding.
+
+On Linux, use `docker compose --env-file .env.example --profile tools run --rm --no-deps --user "$(id -u):$(id -g)" setup` for user-owned mode-0600 configuration. Do not source `.env` as a shell script; Compose/python-dotenv read it, including native URL interpolation and space-separated optional CIDRs.
 
 This does not replace an existing installation. Keep its passwords/volumes and use its original native or host-Ollama workflow below. A changed environment value does not rotate existing PostgreSQL role passwords. For reviewer verification, always choose a separate checkout/Compose project and fresh volumes. See LOCAL_SUBMISSION_REPORT.md for the actual clean-start results and any unresolved limitations.
 
@@ -22,10 +26,10 @@ Requirements: Python 3.12, Node 24+, Docker Desktop and Ollama. Existing working
 For a **new** installation:
 
 ```powershell
-Copy-Item .env.example .env
+python scripts/setup_env.py
 ```
 
-Replace every example password/token before starting. Generate URL-safe random values with `python -c "import secrets; print(secrets.token_urlsafe(32))"` and enter each privately. URL-encode any password characters that would otherwise be URL syntax. Do not print filled-in `.env` or commit it.
+The helper generates independent random credentials and preserves an existing .env. Do not print the filled-in file or commit it. For an existing installation, preserve the actual URLs/role passwords instead of using new credentials against an old volume.
 
 ```powershell
 python -m venv .venv
@@ -43,6 +47,41 @@ In a second terminal run `cd frontend`, `npm ci`, `npm run dev`. Vite proxies `/
 For an **existing** working `.env`, keep its URLs and secrets. You can run Python/frontend directly without starting or recreating PostgreSQL. The revised Compose configuration additionally expects POSTGRES_PASSWORD and the three role-password variables. Set them to the existing role credentials before switching that installation to containerized application services. Changing environment variables does not rotate passwords inside an already initialized database.
 
 Initialization scripts run automatically only for a new PostgreSQL data directory. They create missing schemas/tables/roles and insert seeds with ON CONFLICT DO NOTHING; they neither drop data nor rewrite existing seed values. Roles are created only if absent, preserving existing passwords. Existing incompatible table definitions require a reviewed migration; IF NOT EXISTS does not migrate a schema. Do not delete a volume to fix credentials or schema problems. Review/backup existing data and obtain approval before destructive changes.
+
+## Native Linux development and contributor tests
+
+The Docker-only README path is simpler and avoids host model/network configuration. For optional native Linux development, install Python 3.12 with venv support, Node 24+, Docker/Compose, and a local Ollama service. Keep the normal Ollama listener on 127.0.0.1; all native model/database clients below run on the same host. Use a new checkout/database or preserve the existing credentials. This shell procedure is documented but has not been run on a separate native Linux machine:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python scripts/setup_env.py
+ollama pull qwen2.5:7b
+ollama pull nomic-embed-text
+docker compose up -d postgres
+python -m rag.ingest_dense
+python -m rag.ingest_sparse
+python -m uvicorn agent.api:app --host 127.0.0.1 --port 8000
+```
+
+In another terminal: `cd frontend`, `npm ci`, `npm run dev`. Open the Vite URL (normally http://127.0.0.1:5173) and enter the private app token. Wait for PostgreSQL health before ingestion; inspect `docker compose ps` if it fails. If `ollama pull` cannot connect, start the installed Ollama service first. Initialization is for new volumes and does not migrate an incompatible existing schema.
+
+For actual PostgreSQL/model tests after native setup, from the repository root on Windows:
+
+```powershell
+$env:LEDGER_RUN_INTEGRATION = '1'
+$env:LEDGER_RUN_OLLAMA = '1'
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+On Linux with the venv active:
+
+```bash
+LEDGER_RUN_INTEGRATION=1 LEDGER_RUN_OLLAMA=1 python -m pytest -q
+```
+
+Omit these opt-in variables for deterministic tests; live cases are skipped, not passed. Run the frontend build/lint in `frontend/` with `npm run build` and `npm run lint`. Tests use temporary conversation memory. Do not point test initialization/cleanup at a database containing private business data.
 
 ## 2. Docker Compose application
 
@@ -72,10 +111,9 @@ docker compose stop
 
 Do not use `down -v` on an installation you need. Backup PostgreSQL with normal pg_dump/restore procedures and back up SQLite files while the single backend is stopped. Encrypt/limit access to backups, which can contain conversation results. Never publish checkpoints.
 
-Verification is reproducible after building the images:
+The isolated host-Ollama verifier builds its own images from the current checkout; it does not depend on images named after the developer's folder:
 
 ```powershell
-docker compose --env-file .env.example build
 .\.venv\Scripts\python.exe scripts/verify_deployment.py
 ```
 

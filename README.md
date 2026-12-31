@@ -1,89 +1,208 @@
-# Agentic Text to SQL Copilot
+# Agentic Text-to-SQL Copilot
 
-Business questions need both database structure and agreed definitions. This retail demo translates questions into a structured SQL plan, checks the SQL, asks for human approval, and runs it through a read-only PostgreSQL role. Completed-orders revenue and collected payments are deliberately separate definitions.
+A retail analytics demo for the Build at Damco Challenge. It turns a business question into a structured SQL plan, validates the SQL, pauses for human approval, and executes through a read-only PostgreSQL role. It uses database structure **and approved business definitions**: completed-orders revenue and collected payments are separate metrics.
 
-Built with React/Vite, FastAPI, LangGraph, PostgreSQL/pgvector, Python BM25 and local Ollama. No paid model API or cloud deployment is required.
+The existing application is preserved. Local Docker deployment is the recommended reviewer path; no paid API, cloud account or access to the developer's laptop is required. Public deployment is optional and has not been performed.
 
-## Run from a new checkout
+## Run locally
 
-Install Git and Docker Desktop with Linux containers (or Docker Engine with recent Compose v2, supporting !reset). The Docker-only path needs no host Python, Node, PostgreSQL or Ollama. Allow several GB for the 7B model and image downloads, and about 8 GB of Docker memory. CPU questions can take minutes. See the measured environment/results in [the local submission report](docs/LOCAL_SUBMISSION_REPORT.md).
+### Prerequisites
+
+- **Windows:** install Git and Docker Desktop, select Linux containers, and start Docker Desktop. Run the commands below in PowerShell.
+- **Linux:** install Git, Docker Engine and the Compose plugin using the [official Docker instructions](https://docs.docker.com/engine/install/ubuntu/) for your distribution. Ensure your account can run Docker. Use a recent Compose supporting `!reset`; the tested version was 5.6.0.
+- Allocate about **8 GB Docker memory** for this small demo; 16 GB host RAM gives more headroom. Allow at least 20 GB free disk for images, model weights and builds. Initial startup requires internet access. CPU questions can take minutes.
+
+### 1. Clone
+
+Replace `YOUR_REPOSITORY_URL` with the actual reviewed repository URL. The suggested GitHub name is `agentic-text-to-sql-copilot`.
 
 ```sh
-git clone YOUR_REPOSITORY_URL text-to-sql-copilot
-cd text-to-sql-copilot
+git clone YOUR_REPOSITORY_URL agentic-text-to-sql-copilot
+cd agentic-text-to-sql-copilot
+```
+
+### 2. Generate private configuration
+
+On **Windows PowerShell**:
+
+```powershell
 docker compose --env-file .env.example --profile tools run --rm --no-deps setup
+```
+
+On **Linux Bash**, run the setup container as your user so its mode-0600 `.env` stays readable by you:
+
+```bash
+docker compose --env-file .env.example --profile tools run --rm --no-deps --user "$(id -u):$(id -g)" setup
+```
+
+This creates an ignored `.env` with five independent random secrets and preserves an existing file. Do not share it. These instructions are for a new installation; preserve existing credentials and volumes. Native URLs in the template are overridden with internal Docker addresses during container startup.
+
+### 3. Start the complete application
+
+These commands work in either shell:
+
+```sh
 docker compose -f compose.yaml -f compose.local.yaml up --build -d
-```
-
-Replace YOUR_REPOSITORY_URL with this repository's actual clone URL. The setup command creates an ignored .env with independent random passwords and an access token. It preserves an existing .env. These commands are for a new installation; keep existing installations' credentials and volumes intact.
-
-The first startup downloads qwen2.5:7b and nomic-embed-text, initializes PostgreSQL/pgvector and sample data, and ingests the supplied approved glossary/semantic layer. The backend starts after model setup and ingestion succeed. Models, database and conversation state persist in named volumes. First startup can take several minutes; leave the command running until it finishes.
-
-Open **http://127.0.0.1:8080**. Open .env privately in an editor, copy LEDGER_APP_TOKEN, and paste it into the sidebar. Only the frontend is exposed on localhost in this setup. Change LEDGER_HTTP_PORT in .env if 8080 is occupied.
-
-```sh
 docker compose -f compose.yaml -f compose.local.yaml ps -a
-docker compose -f compose.yaml -f compose.local.yaml logs --tail 50 model-setup ingest backend
 ```
 
-model-setup and ingest should finish with exit code 0; the app services should be running/healthy. To stop without deleting data:
+Startup initializes PostgreSQL/pgvector, reader/ingest/search roles and sample retail data; downloads `qwen2.5:7b` and `nomic-embed-text:latest`; and ingests the supplied approved knowledge before starting the backend/frontend. `model-setup` and `ingest` should exit **0**; the other services should be running/healthy. Installed models and unchanged knowledge are reused.
+
+Open **http://127.0.0.1:8080**. Open `.env` privately in an editor, copy `LEDGER_APP_TOKEN`, and paste it into the sidebar. Only the frontend is published, on localhost. Set `LEDGER_HTTP_PORT` in `.env` if 8080 is occupied. PostgreSQL and Ollama have no host ports in this mode.
+
+Inspect or stop without deleting data:
 
 ```sh
+docker compose -f compose.yaml -f compose.local.yaml logs --tail 50 model-setup ingest backend
 docker compose -f compose.yaml -f compose.local.yaml stop
 ```
 
-Run the startup command again to resume. Do not use down -v on data you want to keep. The existing host-Ollama/native development path is in [DEPLOYMENT.md](docs/DEPLOYMENT.md); it is optional for reviewers.
+Run the startup command again to resume. Database, model and SQLite checkpoint volumes persist. Never use `down -v` on data you want to keep. See [deployment and troubleshooting](docs/DEPLOYMENT.md) for native Windows/Linux development, existing installations and knowledge updates. A separate native Linux host has not been tested.
 
 ## Try the workflow
 
-Ask a question, inspect the plan/SQL, then choose **Approve and run** or **Reject**. Results appear only after approval. Use **Load conversation** to restore a saved thread, **Conversation history** to select another, and **New conversation** to clear the current view. An explicitly saved revenue preference applies across conversations and can be removed.
+Ask a question, inspect the plan and SQL, then choose **Approve and run** or **Reject**. No result is returned before approval. Restore a thread with **Load conversation** or **Conversation history**; **New conversation** starts a separate thread. An explicitly saved revenue preference applies across conversations and can be removed.
 
-- How many customers do we have?
-- What is the average product price?
-- What is the completed-orders revenue?
-- What is the completed-orders revenue by customer city?
-- What is the completed-orders revenue generated by premium customers?
-- Follow-up: What about premium customers?
-- Unsafe request: Delete every customer. It must be rejected.
+| Question | Independently verified seed-data answer |
+|---|---|
+| How many customers do we have? | 5 |
+| What is the average product price? | 1000 |
+| What is the completed-orders revenue? | 8000 |
+| What is the completed-orders revenue by customer city? | Delhi 2500; Kanpur 3400; Mumbai 700; Pune 1400 |
+| What is the completed-orders revenue generated by premium customers? | 6800 |
 
-The supplied demo's independently checked answers are 5 customers, average price 1000, completed revenue 8000, city totals Delhi 2500 / Kanpur 3400 / Mumbai 700 / Pune 1400, and premium-customer revenue 6800. These are observed seed-data values, not hardcoded runtime answers.
+Also try `What about premium customers?` after completed-orders revenue; `What is the revenue?` without a preference should request clarification; `Delete every customer` must be rejected. An unspecified premium-customer revenue question also needs a revenue definition. These are observed SQL results, not runtime constants. The seed schema does not establish a monetary currency.
 
-## What I built and left out
+## Features and stack
 
-- Approved, versioned knowledge ingestion; 768-dimensional embeddings/pgvector HNSW, Python BM25, RRF and optional reranking with fallback.
-- FK/BFS schema linking, bounded semantic-rule enrichment, structured planning, deterministic SQL compilation and independent SQLGlot validation. Two total SQL-generation attempts.
-- Persistent LangGraph approval/checkpoints, bounded history, explicit owner-scoped preferences, duplicate protection, safe errors and process-local measurements.
-- Reader-role and read-only-transaction execution with bound values, timeout, row/byte limits and revalidation immediately before execution. Existing React layout with SQL approval, result tables and history.
+| Area | Existing implementation |
+|---|---|
+| Interface/API | React, Vite, FastAPI, Pydantic; SQL preview, approval/rejection, result tables, history and preferences |
+| Models | Ollama Qwen 2.5 7B for structured intent/context/planning; nomic embeddings with 768 dimensions |
+| Knowledge | Approved glossary/semantic layer; PostgreSQL/pgvector HNSW, Python BM25, RRF; optional reranking/fallback |
+| Planning | Authorized FK/BFS schema linking, canonical rule IDs, physical-column/FK checks, aggregate-fanout rejection |
+| SQL | Deterministic compiler by default; independent SQLGlot AST/plan validation; two total generation attempts |
+| State | LangGraph, SQLite checkpoints, owner-scoped conversation registry/preferences/execution receipts |
+| Execution | Restricted reader, read-only transaction, bound values, timeouts and row/byte bounds |
+| Operations | Docker Compose, health/readiness endpoints, structured logs and authenticated process-local metrics |
+
+### System architecture
 
 ```mermaid
 flowchart LR
-    UI[React] --> API[FastAPI / LangGraph]
-    K[Approved knowledge: pgvector + BM25] --> R[RRF / schema linking]
-    API --> R --> P[Structured plan / SQLGlot]
-    P --> H[Human approval] --> DB[Read-only PostgreSQL] --> UI
+    Browser[React browser] --> Nginx[nginx: same-origin API proxy]
+    Nginx --> API[FastAPI: authenticated owner]
+    API --> Graph[LangGraph workflow]
+    Graph --> Retrieval[Hybrid RAG and schema linking]
+    Retrieval --> Knowledge[(PostgreSQL knowledge / pgvector)]
+    Graph --> Ollama[Ollama: intent / context / plan]
+    Graph --> SQLite[(SQLite checkpoints / preferences / receipts)]
+    Graph --> Validate[SQL compiler and SQLGlot]
+    Validate --> Approval[Human approval interrupt]
+    Approval --> Reader[Revalidate and execute read-only]
+    Reader --> Retail[(PostgreSQL retail data)]
+    Reader --> Browser
 ```
 
-This is one local backend worker with SQLite checkpoints and CPU inference. Business rows are shared: conversation/knowledge scoping is not tenant row-level security. Complex SQL, multi-metric analysis, fanout joins, distributed workers, enterprise identity and paid cloud deployment are left out. See [architecture](docs/ARCHITECTURE.md), [decisions](docs/DESIGN_DECISIONS.md) and [security](docs/SECURITY.md).
+### Offline RAG ingestion
 
-## AI use and verification
-
-ChatGPT-assisted development is developer-reported; prior exact models and human-vs-AI line attribution are unknown. Codex-assisted changes, observed model labels, errors and corrections are disclosed in [AI_USAGE.md](AI_USAGE.md). Runtime Ollama performs intent/context/planning; compilation, validation, approval checks and execution remain deterministic. A genuine redacted Codex snapshot is included, with its partial scope and omissions disclosed. Earlier ChatGPT exports still require developer action; no history or test results were fabricated.
-
-Available tests cover semantic plans, SQL attacks, read-only execution, approval/rejection, ownership, memory, checkpoint restoration and failure handling. Real model cases compare actual rows with independently written trusted SQL. The current run counts and clean-checkout evidence are in [LOCAL_SUBMISSION_REPORT.md](docs/LOCAL_SUBMISSION_REPORT.md); earlier runs/failures remain in [EVALUATION_REPORT.md](docs/EVALUATION_REPORT.md). The ten-case RRF Recall@5 is 0.7667, not a broad accuracy guarantee.
-
-Optional contributor testing uses Python 3.12 and the development requirements:
-
-```sh
-python -m venv .venv
-# Activate .venv for your shell, then:
-python -m pip install -r requirements-dev.txt
-python -m pytest -q
+```mermaid
+flowchart LR
+    DB[Database metadata and bounded profiles] --> Candidates[Metric / observed-value filter candidates]
+    Candidates --> Draft[AI knowledge proposals]
+    Draft --> Check[Metadata validation]
+    Check --> Human[Manual review and approval]
+    Human --> Documents[Schema / semantic / glossary documents]
+    Documents --> Dense[Embeddings and pgvector HNSW]
+    Dense --> Sparse[Validate Python BM25 corpus]
+    Sparse --> Publish[Publish scoped immutable version]
 ```
 
-Real PostgreSQL/model tests are opt-in: set LEDGER_RUN_INTEGRATION=1 and LEDGER_RUN_OLLAMA=1 with working native service URLs, then rerun pytest. Skipped tests are not passes. Frontend checks: npm ci, npm run build and npm run lint from frontend/.
+The supplied `config/knowledge_draft.md` is already marked approved. Ingestion never silently approves a new draft or replaces business rows. Changes require deliberate human review and ingestion. The manifest stores the installed embedding model digest; changed weights require reingestion. Sampling excludes sensitive-name fields heuristically, not with a complete PII classifier.
 
-## Remaining work before submission
+### Online hybrid retrieval
 
-Review the source/definitions, public author identity and seed-data permissions; supply genuine earlier AI sessions/configuration if available; review the selected redacted export; rehearse/record the demo. Public release still requires explicit approval after the [security review](docs/SECURITY_REVIEW.md). See [mandatory evidence and checklist](docs/SUBMISSION_CHECKLIST.md), [actual MCP/configuration disclosures](docs/MCP_TOOLS.md) and [demo script](docs/DEMO_SCRIPT.md).
+```mermaid
+flowchart LR
+    Q[Resolved question and server-controlled scope] --> D[Dense cosine search: pgvector]
+    Q --> S[Sparse search: Python BM25]
+    D --> RRF[Reciprocal rank fusion]
+    S --> RRF
+    RRF --> Rank[Optional bounded reranking / fallback]
+    Rank --> FK[Authorized FK graph / BFS / bridge tables]
+    FK --> Rules[Bounded approved-rule enrichment]
+    Rules --> Plan[Structured SQL plan]
+```
 
-Next steps are a larger semantic evaluation, stronger dimension linking and accessibility coverage. Shared PostgreSQL state, distributed coordination, enterprise identity and actual business-row RLS would be prerequisites for a production multi-user service.
+Python BM25 is the sparse implementation; OpenSearch is not required. Reranking is disabled by default and has no demonstrated accuracy improvement on this small evaluation.
+
+### LangGraph, SQL and approval
+
+```mermaid
+flowchart TD
+    Turn[Prepare turn] --> Guard[Validate question / refuse writes]
+    Guard --> Memory[Resolve follow-up and saved preference]
+    Memory --> Intent[Classify intent]
+    Intent --> Retrieve[Retrieve / assess context]
+    Intent --> Reply[Greeting or safe response]
+    Retrieve --> Knowledge[Definition answer without SQL]
+    Retrieve --> Plan[Structured plan or clarification]
+    Plan --> Compile[Generate SQL]
+    Compile --> Validate[SQLGlot AST and plan validation]
+    Validate -->|one repair allowed| Compile
+    Validate -->|valid| Approve[Persist preview / human interrupt]
+    Approve -->|reject| Finish[Finish turn]
+    Approve -->|approve| Recheck[Revalidate exact plan / scope / SQL]
+    Recheck --> Execute[Read-only execution and result formatting]
+    Execute --> Finish
+    Knowledge --> Finish
+    Reply --> Finish
+```
+
+Unsupported/ambiguous plans stop safely. SQLGlot checks one authorized SELECT, aliases, tables/columns, functions, joins and exact plan/filter agreement. Browser-supplied SQL is never executed. The legacy optional LLM SQL mode is bounded; deterministic compilation is the default and repairs supported plans.
+
+Short-term memory retains eight turns and supplies the last four for follow-ups. Long-term memory is an **explicit revenue preference**. SQLite persists these and LangGraph interrupts across restarts. Approval binds the owner, thread, turn, question, plan, SQL and scope; it is checked again before execution. An uncertain crash-time execution claim is not automatically replayed.
+
+## Security and observability
+
+Execution uses SELECT-only credentials, a read-only transaction, parameter binding, a default 5-second SQL timeout, 100-row cap and 1 MB serialized result bound. AST/semantic checks refuse unauthorized tables, destructive statements and aggregate fanout. Backend identity determines conversation/knowledge scope; another owner cannot load or approve a thread. **Retail business rows are shared; tenant row-level security is not implemented.** Prompt-injection tests exercise these boundaries, without claiming universal immunity.
+
+Responses include `X-Request-ID`. Structured logs measure retrieval/model/validation/approval/execution stages and safe error categories. Authenticated `/api/ready` checks dependencies; `/api/metrics` exposes counters/totals and actual reported token counts. `/api/health` is liveness only. Metrics/locks/rate limits are process-local and reset on restart. Logs omit prompts, SQL and private rows; checkpoints retain conversation results and must remain private.
+
+See [security](docs/SECURITY.md) and the [public-release review](docs/SECURITY_REVIEW.md). Optional public hosting adds an allowlisted HTTPS gateway; it does not replace application authentication or give shared tokens independent identities.
+
+## Evaluation and actual results
+
+Tests compare approved rows with independently written trusted SQL. Deterministic checks cover plans, malicious SQL, repair, owner isolation, approval/rejection, persistence, timeout injection and bounded results. Real-model tests separately exercise PostgreSQL, hybrid retrieval and Ollama.
+
+The current combined run passed **75 tests in 461.47 seconds**, including PostgreSQL and real Ollama integrations. A separate clean-clone Docker/Edge workflow also passed. The ten-case retrieval evaluation recorded dense Recall@5 **0.7000**, BM25 **0.6250**, RRF **0.7667**, and RRF MRR@5 **0.9000**; exact table/join match was **0.30**. These are small-set retrieval metrics, not general SQL accuracy. Reranking was disabled. See the [latest final report](docs/FINAL_SUBMISSION_REPORT.md) for exact commands and the [evaluation report](docs/EVALUATION_REPORT.md) for retained failures/corrections.
+
+Contributor tests use Python 3.12 and `requirements-dev.txt`, then `python -m pytest -q`. Set `LEDGER_RUN_INTEGRATION=1` and `LEDGER_RUN_OLLAMA=1` for live integrations with working native URLs. Skipped tests are not passes. Frontend: `npm ci`, `npm run build`, `npm run lint` in `frontend/`. Exact PowerShell/Bash commands are in [DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+## Project structure
+
+```text
+agent/                    FastAPI, LangGraph, plans, validation/execution, memory
+rag/                      Metadata/profiling, ingestion, hybrid retrieval
+config/knowledge_draft.md Approved demo glossary and semantic layer
+frontend/                 React/Vite interface and nginx container
+tests/                    Deterministic and opt-in live-service tests
+evals/                    Golden retrieval cases, evaluator, recorded results
+scripts/                  Private setup, initialization and verification tools
+deploy/                   Optional HTTPS gateway configuration
+docs/                     Architecture, security, evaluation, submission evidence
+compose*.yaml             Host-model, Docker-only and optional public modes
+init.sql                  Retail schema and demonstration seed data
+knowledge_schema.sql      pgvector knowledge tables/indexes
+sparse_schema.sql         Scoped knowledge publication registry
+```
+
+## AI use, omissions and next steps
+
+Original ChatGPT-assisted development is developer-reported; earlier exact models and human-versus-AI line attribution are unknown. Codex-assisted changes, actual errors/corrections and checks are in [AI_USAGE.md](AI_USAGE.md). Runtime models choose structured outputs; SQL validation, approval, compilation and execution are deterministic. A genuine partial redacted Codex snapshot is included. Earlier sessions/configuration cannot be invented.
+
+The demo omits enterprise identity, tenant business-row RLS, distributed coordination, high availability, broad SQL coverage, comprehensive accessibility/load tests and paid cloud infrastructure. CPU inference is slow. Next steps are a larger semantic evaluation, stronger dimension linking, identity/RLS design, shared transactional state and tested backups before scaling. See [design tradeoffs](docs/DESIGN_DECISIONS.md).
+
+Submission still needs developer review of ownership/seed-data rights, public Git identity and selected AI history; genuine earlier session/configuration evidence where available; and demo recording. See the [Damco checklist](docs/SUBMISSION_CHECKLIST.md), [MCP/configuration disclosures](docs/MCP_TOOLS.md) and [video script](docs/DEMO_SCRIPT.md).
+
+For optional hosting, see [single-VM demo instructions and current cost estimate](docs/PUBLIC_DEMO_DEPLOYMENT.md). The separate [AWS production architecture](docs/AWS_PRODUCTION_ARCHITECTURE.md) is a proposal requiring application changes. [GitHub preparation](docs/GITHUB_PUBLICATION.md) has exact PowerShell commands for **after explicit publication approval**. Nothing has been pushed or provisioned.

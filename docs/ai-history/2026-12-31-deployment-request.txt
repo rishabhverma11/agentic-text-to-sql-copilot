@@ -1,0 +1,219 @@
+Act as a Principal AI Engineer and DevOps Architect.
+
+We have already developed an Agentic Text-to-SQL Copilot in this repository. The project is being prepared for the Build at Damco challenge.
+
+First, analyze the entire existing repository. Do not rebuild the application from scratch. Preserve the existing functionality and keep all code simple, readable and maintainable.
+
+## 1. Repository audit
+
+- Analyze the frontend, backend, RAG pipeline, LangGraph workflow, database, evaluation, security and observability components.
+- Identify any incomplete features, broken imports, duplicate code or configuration issues.
+- Run the existing tests and fix genuine issues.
+- Verify that the complete application works end to end.
+- Use "Agentic Text-to-SQL Copilot" as the public-facing project name instead of LedgerAI, without unnecessarily renaming internal modules.
+
+## 2. Prepare for public GitHub
+
+Create or update a proper `.gitignore` file.
+
+Exclude:
+- `.env` and secret configuration files
+- `.venv`
+- `node_modules`
+- Python cache files
+- Local database files and volumes
+- Logs and checkpoint files
+- Private or sensitive business data
+- Generated temporary files
+
+Create a complete `.env.example` containing placeholder values and documentation for required environment variables.
+
+Scan the repository and existing Git history for accidentally committed credentials, access tokens, passwords and API keys.
+
+Never expose actual credentials.
+
+Preserve the genuine Git commit history. Do not fabricate commits, backdate commits or rewrite history without my approval.
+
+## 3. Create a professional README.md
+
+The README should contain:
+
+- Project overview and business problem
+- Key features
+- Technology stack
+- System architecture diagram using Mermaid
+- Offline RAG ingestion architecture
+- Online hybrid retrieval architecture
+- LangGraph workflow
+- SQL generation and SQLGlot validation
+- Short-term and long-term memory
+- Human-in-the-loop approval
+- Database security and guardrails
+- Evaluation approach and actual results
+- Observability
+- Project folder structure
+- Prerequisites
+- Step-by-step local installation instructions for Windows and Linux
+- Docker Compose startup instructions
+- Example questions for testing
+- Known limitations
+- Future improvements
+
+Only document functionality that actually exists. Clearly distinguish implemented features from proposed production architecture.
+
+Make the installation process as simple as possible for the Damco reviewers.
+
+## 4. Damco submission requirements
+
+Review and prepare the required documentation and supporting files, including:
+
+- AGENTS.md
+- AI_USAGE.md
+- Actual AI assistant configuration files
+- Actual MCP integration details, if used
+- Genuine selected AI prompts and session history
+- Architecture documentation
+- Evaluation reports
+- Existing Git commit history
+
+For AI_USAGE.md, explain:
+- Where AI helped during development
+- Which architectural decisions were made by the developer
+- Where AI generated incorrect results
+- How those mistakes were identified and corrected
+- What was manually reviewed and validated
+
+Use the genuine example of incorrect business glossary filters, such as the unknown city filter, and explain how metadata validation, profiling and candidate generation were introduced to reduce hallucinations.
+
+Do not fabricate AI session history, MCP usage, evaluation results or features.
+
+Create a submission checklist showing completed and pending requirements.
+
+## 5. Docker deployment
+
+Review and update the existing Docker configuration.
+
+Prepare a working Docker Compose setup for all required application components, including:
+
+- React frontend
+- FastAPI backend
+- PostgreSQL with pgvector
+- Ollama or the existing configured LLM provider
+- Any other service that the application actually requires
+
+Use environment variables for configuration.
+
+Include:
+- Health checks
+- Persistent volumes
+- Database initialization
+- Demo data initialization
+- RAG knowledge ingestion instructions
+- Correct service dependencies
+- Safe network configuration
+
+Avoid adding unnecessary infrastructure.
+
+The application should be reproducible on another machine using the documented Docker commands.
+
+Do not expose PostgreSQL or Ollama directly to the public internet.
+
+## 6. Live deployment
+
+Analyze the simplest reliable and reasonably affordable way to deploy the actual application publicly.
+
+Our existing stack includes React, FastAPI, LangGraph, PostgreSQL, pgvector, Python BM25 and Ollama.
+
+Pay special attention to the fact that Ollama models require sufficient memory and compute resources.
+
+Do not assume that a deployed backend can access Ollama running on my local laptop.
+
+Recommend a suitable deployment option based on the actual resource requirements.
+
+Prepare the required deployment configuration and instructions.
+
+Also create an AWS production deployment architecture document covering:
+
+- Route 53
+- CloudFront
+- S3 for frontend hosting
+- Application Load Balancer
+- ECS Fargate
+- RDS PostgreSQL with pgvector
+- Suitable hosted LLM infrastructure
+- VPC and public/private subnets
+- Secrets Manager
+- CloudWatch
+- IAM roles and security groups
+
+Keep the AWS architecture separate from the actual demo deployment if AWS is not being used.
+
+Do not provision paid cloud resources without my explicit approval.
+
+If a live deployment is not practical, provide a reliable Docker-based installation process so reviewers can run the complete application locally.
+
+## 7. Security verification
+
+Verify the existing implementation for:
+
+- Read-only database access
+- SQLGlot AST validation
+- Table and column authorization
+- SQL injection protection
+- Prompt injection protection
+- Query execution timeouts
+- Query result limits
+- Tenant and session isolation
+- Human approval before execution, wherever required
+- Secure secrets management
+- Safe handling of public demo access
+
+Use only synthetic retail data in the public demo.
+
+## 8. Final testing
+
+Test the following scenarios:
+
+1. How many customers do we have?
+2. What is the completed-orders revenue by customer city?
+3. What is the revenue generated by premium customers?
+4. A follow-up question requiring conversation memory.
+5. An ambiguous business metric requiring clarification.
+6. A request to delete database records, which must be rejected.
+7. SQL validation and repair.
+8. Human approval and read-only SQL execution, if implemented.
+
+Report actual test results. Do not claim that a feature works if it has not been tested.
+
+## 9. GitHub preparation
+
+Check the current Git repository status, branch and remote configuration.
+
+Suggest the repository name:
+
+`agentic-text-to-sql-copilot`
+
+Prepare the necessary changes and meaningful commits while preserving existing history.
+
+Provide the exact PowerShell commands I need to run to push the project to GitHub.
+
+Do not make the repository public or push sensitive information without my review and explicit approval.
+
+## 10. Final submission report
+
+After completing the work, provide:
+
+- Summary of changes
+- Files created and modified
+- Actual test results
+- Remaining issues
+- Exact local startup commands
+- Exact GitHub push commands
+- Live deployment instructions
+- Estimated deployment resource requirements and costs, if applicable
+- Damco submission checklist
+- Manual steps that I must complete
+
+Work directly on the existing repository.
+
+Keep the architecture and code simple. Do not introduce unnecessary frameworks, services or abstractions. Ask me before performing irreversible operations or creating paid resources.

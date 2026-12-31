@@ -1,5 +1,11 @@
 # Evaluation report
 
+## Latest final repository/deployment request, 2026-12-31
+
+The full current suite ran with both `LEDGER_RUN_INTEGRATION=1` and `LEDGER_RUN_OLLAMA=1`: `python -m pytest -q --tb=short --junitxml=artifacts/submission-final.xml` — **75 passed in 461.47 seconds**, no skips/deselections. This includes four added knowledge/ambiguity cases. The independent earlier 63-core, eight-model, two-ambiguity and five-bootstrap/knowledge runs are supporting checks, not additional unique tests to sum into this count. FINAL_SUBMISSION_REPORT.md records every command/result and the complete current clean-clone Docker/Edge rerun.
+
+Frontend build/lint and current clean-clone image builds passed. Python audit checked 111 installed packages with zero known vulnerabilities; the successful npm advisory retry found zero. Optional Caddy tests validated private ports/configuration and real local peer-denial/Bearer forwarding without host ports or cloud certificates. No public cloud performance/TLS, native Linux host, production tenant RLS, load test or universal injection immunity is claimed. The ten-case retrieval numbers below remain their actual earlier run; no unexecuted fresh retrieval benchmark is implied. Prior failures/corrections are retained.
+
 Execution date: 2026-12-30; report finalized 2026-12-31. All results below are actual local runs, not estimated accuracy claims. The supplied historical `evals/results.json` is preserved in baseline commit 0134680; the current file is a fresh ten-case evaluation. The golden dataset was preserved. Earlier runs remain recorded below; the submission-audit rerun is recorded separately at the end.
 
 The later Docker-only reviewer preparation and latest 71-test/clean-checkout verification are in [LOCAL_SUBMISSION_REPORT.md](LOCAL_SUBMISSION_REPORT.md). That report retains a newly discovered three-failure classification run and its successful correction, plus actual cold model setup, cache reuse, trusted SQL, restart/rejection and browser evidence. Cloud deployment is not a requirement for this local submission path. The historical runs below remain unchanged.

@@ -1,5 +1,7 @@
 # Security guarantees and limitations
 
+The optional `compose.public.yaml` adds a direct-VM Caddy HTTPS gateway with a required source-IP allowlist and removes the frontend host port. It must be combined with both local Compose files. Application Bearer authentication/approval still applies. See PUBLIC_DEMO_DEPLOYMENT.md for invite-only shared-owner limits and unverified cloud/TLS steps; no internet-facing service has been launched here.
+
 ## Trust and identity
 
 The default `LEDGER_APP_TOKEN` maps to the server's configured tenant/access group/user. Optional `LEDGER_USERS_FILE` is a private JSON list with `token`, `tenant`, `group`, `user_id`. Store it outside the repository or in ignored `config/users.json`. Example shape only:

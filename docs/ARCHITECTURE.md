@@ -1,5 +1,7 @@
 # Architecture
 
+The README contains system, offline-ingestion, hybrid-retrieval and workflow diagrams. Local runtime remains the existing single-process architecture described below. Optional allowlisted HTTPS ingress is in PUBLIC_DEMO_DEPLOYMENT.md; AWS_PRODUCTION_ARCHITECTURE.md is a separate unimplemented production proposal.
+
 ## Existing stack and responsibilities
 
 FastAPI exposes an authenticated API; React/Vite is the browser interface. SQLAlchemy supports the existing pg8000 URLs and new psycopg URLs. Ollama serves qwen2.5:7b structured output and nomic-embed-text:latest 768-dimensional embeddings. SQLGlot independently checks PostgreSQL SQL. LangGraph 1.3.6 orchestrates state and persistent SQLite checkpoints.

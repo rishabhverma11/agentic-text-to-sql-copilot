@@ -4,6 +4,8 @@ This directory holds genuine selected evidence and export instructions. It does 
 
 `2026-12-30-user-request.txt`, when present, is a verbatim copy of the user-supplied task attachment. It is an original user prompt, **not** a session export. AI_USAGE.md, PROJECT_AUDIT.md and the progress log are newly written reports and must not be presented as original conversation transcripts.
 
+`2026-12-31-deployment-request.txt` is the verbatim user attachment for the subsequent final repository/deployment/documentation request. The copied bytes were compared with the attachment using SHA-256. It contains only that visible user prompt, not the assistant's session, hidden instructions, reasoning or tool history. This additional prompt does not fill the missing earlier ChatGPT history.
+
 The final audit found three local session files whose metadata matched this workspace. One was the primary visible conversation; two were internal approval-review sessions and were excluded. A redacted primary-session snapshot and provenance manifest are now in [redacted/](redacted/README.md). Its 31 messages were read by the assistant and checked for known credentials and personal paths. It is an ongoing-session snapshot, not all historical AI development. Earlier ChatGPT sessions remain unavailable here.
 
 The exporter defaults to ignored exports/ for private review and never copies raw logs. Given a genuine local primary-session file, run:

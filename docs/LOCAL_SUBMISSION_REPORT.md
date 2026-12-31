@@ -1,5 +1,7 @@
 # Local submission preparation
 
+Later final deployment/documentation request: [FINAL_SUBMISSION_REPORT.md](FINAL_SUBMISSION_REPORT.md) records the combined 75-test run, current clean-clone image/browser verification, optional allowlisted HTTPS configuration and separate AWS proposal. The results below are the preserved earlier Docker-only cold-start evidence.
+
 Date: 2026-12-31. The review started from clean commit fa3a6a7. The local application/startup checks below passed; final submission still needs the manual evidence/privacy/video actions listed at the end. No paid cloud infrastructure, push, squash or history rewrite was performed.
 
 ## Completed work

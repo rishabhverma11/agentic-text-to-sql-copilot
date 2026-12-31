@@ -19,5 +19,6 @@
 | Read-only role + read-only transaction | Database permissions and transaction mode independently restrict writes; AST checks further restrict read behavior and plan agreement. |
 | Deterministic result answers | Simple scalar formatting uses actual values and preserves Decimal precision. No model is needed to restate a number. |
 | Local Ollama | Avoids paid APIs and keeps inference on the laptop. CPU latency, queuing and availability limit throughput; use a capacity-managed inference service in production. |
+| Optional single-VM HTTPS gateway | Keeps the same app/database/models for an invited remote demo; Caddy supplies TLS and a peer-IP allowlist. It is not a scalable identity or production architecture. Local Docker remains primary and cloud deployment remains unperformed. |
 
 Enterprise changes would include identity-provider integration, real business-data RLS, shared persistence/coordination, corpus/search scaling based on measured workloads, robust deployment/backup operations and a larger semantic evaluation set. No extra infrastructure is implemented just for a diagram.

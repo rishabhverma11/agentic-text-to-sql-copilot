@@ -1,6 +1,6 @@
 # AI usage disclosure
 
-## AI used to develop LedgerAI
+## AI used to develop Agentic Text-to-SQL Copilot
 
 The developer reports building LedgerAI incrementally with ChatGPT while learning RAG, LangGraph, Python, SQL validation, security and system design. The original source was supplied without Git metadata, so previous author-by-line attribution, model versions, session dates and manual testing cannot be independently reconstructed. The developer must review these details before submission. No employment experience or historical commits have been invented.
 
@@ -24,7 +24,7 @@ A later filesystem check recovered the genuine primary Codex session from local 
 
 The developer has yet to confirm a complete manual source review, public-release privacy review and video rehearsal/recording. Earlier ChatGPT exports were not recovered. The Codex snapshot ends before completion of this ongoing turn and is explicitly partial. See docs/ai-history/README.md for completion/export actions. Audit and evaluation documents are new reports, not original conversations.
 
-## AI used by LedgerAI at runtime
+## AI used by the application at runtime
 
 - Ollama qwen2.5:7b: structured intent classification, follow-up/preference resolution, semantic plan selection and optional reranking. The legacy optional LLM SQL mode exists, but deterministic compilation is the default.
 - Ollama nomic-embed-text:latest: 768-dimensional dense embeddings with query/document prefixes. Knowledge stores the installed model digest, not just a mutable tag.
@@ -37,3 +37,19 @@ No OpenAI runtime API, paid model API, external MCP runtime agent or autonomous 
 The user requested a simpler clone-and-run path without mandatory cloud hosting. Codex retained the existing application and added an optional Compose override that runs the existing Ollama service locally, downloads/caches models, and completes approved ingestion before backend startup. A standard-library setup helper creates independent private credentials without overwriting .env. README was shortened around that path; no host Python/Node/Ollama is needed for normal Docker use. Existing native/host workflows remain available.
 
 A fresh real-model run found three classification failures: monetary revenue-value questions were routed to glossary answers. The classifier instructions were clarified, and an actual definition-routing regression was added. The corrected eight-test model run passed; the failed run is preserved. Core/database tests and bootstrap privacy/preservation tests also passed: 71 distinct cases across three passing groups. An independent clean clone then passed cold Docker startup with its own model downloads, all five trusted-SQL comparisons, follow-up/preferences, restart/checkpoint/rejection, repeat initialization, cached startup and real Edge browser controls. Only its temporary containers/volumes were removed. LOCAL_SUBMISSION_REPORT.md records exact commands, counts, CPU timings and limits. This is AI-assisted work subject to developer review, not evidence of human authorship or completed public-release approval.
+
+## Developer decisions, AI proposals and glossary mistakes
+
+The developer explicitly chose to extend the existing React/FastAPI/LangGraph/PostgreSQL/pgvector/BM25/Ollama repository, preserve working code and genuine history, require human approval and avoid paid deployment without approval. The supplied knowledge file is marked approved, but the original approver and earlier architectural decision authors cannot be independently reconstructed. Do not attribute every existing design decision to either a human or AI without evidence.
+
+Codex proposed/implemented the recorded canonical-rule lookup, deterministic compilation, approval binding, publication locking, owner-scoped persistence and reproducible startup corrections under those constraints. Source review, trusted SQL comparisons, explicit failure-injection tests and actual model/browser runs checked its output. These are assistant-executed checks, not evidence that the developer has completed a personal line-by-line review. That developer review remains a submission action.
+
+The user identifies an earlier incorrect business-glossary **unknown city filter** as a genuine development example. The earlier prompt/output/session showing its precise contents was not recovered, so this is **developer-reported history**, not an independently reproduced historical model response. Existing code already contains the countermeasures: metadata validation rejects columns absent from a rule's own table; bounded profiling obtains observed categorical values; candidate generation creates allowable metric/filter IDs; the model selects IDs rather than inventing executable filter definitions; and compilation rejects unknown/conflicting selections. Human approval is still required.
+
+New regression tests in tests/test_knowledge.py reproduce the relevant failure boundaries: `retail.orders.city` is rejected because that physical table has no city column; only observed customer-city values enter filter candidates; an invented filter ID cannot compile; and a valid candidate retains its exact observed value. This does **not** imply metadata validation checks whether every manually edited value exists in the complete database. Profiles are bounded samples and their sensitivity heuristic is incomplete. Business meaning, missing values and appropriate filters still require a human review. These tests verify current controls; they are not fabricated evidence of when those controls were originally introduced.
+
+## Final deployment/documentation request, 2026-12-31
+
+Codex expanded the README from the user's new detailed requirements, documented Linux configuration ownership, passed existing environment controls through Compose, and prepared an optional single-VM allowlisted HTTPS gateway. Caddy is used only for optional TLS ingress; it does not replace the application or add a model provider. The actual local Caddy image/configuration and HTTP behavior were checked; public DNS/certificate/cloud execution remain unverified. AWS documentation is a separate production proposal with explicit state/identity/protocol migration prerequisites. Official Docker/Caddy/AWS documentation and current Lightsail pricing were consulted; no paid resources or public repository were created. FINAL_SUBMISSION_REPORT.md records the actual refreshed tests and remaining evidence/privacy actions.
+
+The combined final suite passed 75 tests in 461.47 seconds with real PostgreSQL/Ollama enabled. A new clean clone built its images and completed the real Edge/host-Ollama workflow with fresh test data/state. This exposed another configuration error in the assistant-maintained verifier: hardcoded image names could select stale code from a different checkout. It was corrected to build project-specific images, then that actual corrected verifier passed and cleaned only its temporary resources. No second cold model download, cloud TLS success or manual human source review is inferred from these checks.

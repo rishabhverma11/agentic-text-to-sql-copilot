@@ -13,7 +13,7 @@ Use the verified build, running PostgreSQL and Ollama, and approved published kn
 | 5:20–6:05 | Show LangGraph edges, interrupt and Command resume. Explain exact approval binding, SQLGlot, read-only role/transaction, parameterization, timeout and row cap. |
 | 6:05–6:45 | Restore a saved conversation or restart the backend and load a pending approval. Demonstrate the tested follow-up/preference flow only after rehearsing it on your running version. |
 | 6:45–7:35 | Real failure story: Qwen initially omitted city grouping and returned a total. Show the regression test and actual failed/passing evidence. Describe catalog-based correction, not a hardcoded answer. |
-| 7:35–8:20 | AI-assisted workflow: genuine starting source, Codex audit, local commits, tests and AI_USAGE.md. Explain your manual review/learning honestly; genuine exports still need to be added by you. |
+| 7:35–8:20 | AI-assisted workflow: genuine starting source, Codex audit, local commits, tests and AI_USAGE.md. Explain your manual review/learning honestly. Show the genuine partial redacted Codex snapshot and disclose missing earlier ChatGPT exports. The unknown-city glossary example is developer-reported; current metadata/candidate regression tests verify the controls, not its historical transcript. |
 | 8:20–9:00 | Limitations: CPU latency, one process/SQLite, imperfect retrieval, shared business rows without tenant RLS, unsupported complex SQL and proposed AWS migration. Show evaluation report and submission checklist. |
 
 For a shorter recording, show customer COUNT while explaining architecture during model inference. Never call skipped tests passed, describe AWS as deployed, show prompts/private reasoning, or imply that workflow status exposes model thought processes.

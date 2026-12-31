@@ -2,6 +2,8 @@
 
 No repository MCP server configuration existed in the supplied workspace, and none was added. LedgerAI does not invoke MCP at runtime. PostgreSQL access uses SQLAlchemy drivers and Ollama uses HTTP; these must not be described as MCP integrations.
 
+The public-facing name is now Agentic Text-to-SQL Copilot; historical LedgerAI references and internal environment/database/storage names are retained where appropriate.
+
 This development session used host-provided Codex command/file tools and official web-documentation lookup. The host may expose other connected tools, but their availability is not evidence of project usage or repository configuration. No connector tokens, global configuration, private memory or personal settings were copied into the project.
 
 No project `.codex/`, `.agents/`, custom skill, hook, rule extension or AGENTS.md existed at audit time. The newly created root AGENTS.md is the actual project instruction file used for subsequent implementation and verification. It supplies architecture, constraints, commands and testing expectations. No decorative MCP setup or fictitious extension was created.
@@ -15,3 +17,5 @@ The recovered primary-session log records an actual read of the host-managed Ope
 Final-audit tools actually executed: pytest, pip-audit, npm audit/build/lint, Docker Compose, the existing PostgreSQL/Ollama clients, a Node built-in CDP browser smoke check and the local visible-history exporter. The browser and export scripts are verification utilities, not MCP servers or new application services. The exporter reads one explicitly selected project session, rejects unrelated/internal review sessions, and omits hidden reasoning/instructions/tool payloads. No global auth/configuration was copied.
 
 On 2026-12-31, reviewer startup preparation added an optional Docker-managed Ollama service, model-setup job and private environment bootstrap. These use the same local HTTP/model integration and Docker tools; they are not MCP servers or new AI providers. Official Ollama Docker and Compose startup-order documentation was consulted. The actual AGENTS.md instructions were updated and used for this work; no fictional project skill/extension/configuration was added.
+
+The subsequent final deployment/documentation request used the same command/file/Docker/test tools plus official AWS, Docker and Caddy web documentation. A local-only gateway verifier checks actual merged configuration and fixture HTTP behavior. The optional Caddy ingress is ordinary HTTP/TLS infrastructure, not MCP or a different LLM provider. No new assistant skill, extension, project config or historical conversation was fabricated. Root AGENTS.md continues to be the actual project instruction file read and followed.

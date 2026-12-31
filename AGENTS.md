@@ -1,6 +1,6 @@
-# Agentic Text to SQL Copilot contributor instructions
+# Agentic Text-to-SQL Copilot contributor instructions
 
-Agentic Text to SQL Copilot (formerly LedgerAI) is an existing local retail demonstration. Extend it; preserve its Python/FastAPI, React/Vite, PostgreSQL/pgvector, Ollama, hybrid RAG and LangGraph architecture.
+Agentic Text-to-SQL Copilot (formerly LedgerAI) is an existing local retail demonstration. Extend it; preserve its Python/FastAPI, React/Vite, PostgreSQL/pgvector, Ollama, hybrid RAG and LangGraph architecture.
 
 ## Structure and architecture
 
@@ -33,3 +33,5 @@ From repository root on Windows:
 Frontend (inside `frontend`): `npm ci`, `npm run build`, `npm run lint`, `npm run dev`. Deployment: `docker compose config --quiet`, `docker compose up --build -d`. See README and docs/DEPLOYMENT.md before initialization. Real integrations run separately with `LEDGER_RUN_INTEGRATION=1` and `LEDGER_RUN_OLLAMA=1`; skipped tests are not passes. Use a temporary memory directory in tests. Verify security boundaries and the five required business questions. Record actual commands/results in docs/EVALUATION_REPORT.md. Apply these instructions to the work following this file's creation.
 
 For a new Docker-only checkout, generate private credentials with `docker compose --env-file .env.example --profile tools run --rm --no-deps setup`, then run `docker compose -f compose.yaml -f compose.local.yaml up --build -d`. The override runs Ollama/model downloads and approved ingestion before the backend. Keep the existing host-Ollama/native workflow in compose.yaml available. Never replace an existing .env or target existing volumes during clean-checkout tests; use a distinct Compose project name and private temporary checkout.
+
+On Linux, add `--user "$(id -u):$(id -g)"` before setup so its private .env belongs to the caller. compose.public.yaml is an optional third override adding allowlisted HTTPS; do not launch it on public interfaces without explicit deployment approval. PUBLIC_DEMO_DEPLOYMENT.md records its limits. AWS_PRODUCTION_ARCHITECTURE.md is a proposal, not implemented infrastructure. Keep recorded test failures and source/session provenance intact; the unknown-city glossary history is developer-reported unless genuine earlier evidence is supplied.

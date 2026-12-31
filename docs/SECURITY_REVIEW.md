@@ -2,6 +2,8 @@
 
 Audit execution: 2026-12-30; final review: 2026-12-31. Publication status: **BLOCKED pending developer review and explicit approval**. No push, publication, history rewrite or squash was performed. Local commits are authorized; public release is a separate decision.
 
+The latest final deployment/documentation review is in FINAL_SUBMISSION_REPORT.md. It extends secret patterns to common GitHub/GitLab/Slack/Google/Hugging Face tokens and temporary AWS access IDs, ignores private backup/key files and additional SQLite sidecars, and prepares optional allowlisted HTTPS ingress. Automated source/history/dependency checks and isolated gateway tests are recorded there; no cloud publication or full confidentiality/ownership guarantee follows from them.
+
 Later local-reviewer preparation is recorded in LOCAL_SUBMISSION_REPORT.md: generated private credentials were tested without output leakage or replacement; out-of-data SQLite/sidecars were added to Git/build exclusions; a clean clone used only its own private configuration/volumes; updated dependency/secret scans reported no findings. The Docker-only override exposes only localhost frontend access. These checks do not remove the manual identity, data-ownership and transcript-review decisions below.
 
 | Item | Status | Evidence and limit | Remaining action |
