@@ -2,6 +2,8 @@
 
 Execution date: 2026-12-30; report finalized 2026-12-31. All results below are actual local runs, not estimated accuracy claims. The supplied historical `evals/results.json` is preserved in baseline commit 0134680; the current file is a fresh ten-case evaluation. The golden dataset was preserved. Earlier runs remain recorded below; the submission-audit rerun is recorded separately at the end.
 
+The later Docker-only reviewer preparation and latest 71-test/clean-checkout verification are in [LOCAL_SUBMISSION_REPORT.md](LOCAL_SUBMISSION_REPORT.md). That report retains a newly discovered three-failure classification run and its successful correction, plus actual cold model setup, cache reuse, trusted SQL, restart/rejection and browser evidence. Cloud deployment is not a requirement for this local submission path. The historical runs below remain unchanged.
+
 ## Environment and commands
 
 Windows, Python 3.12.10, existing pg8000 PostgreSQL connections, LangGraph 1.3.6, SQLite checkpointer 3.2.0, SQLGlot 30.41.0, Ollama qwen2.5:7b and nomic-embed-text:latest. Native frontend build used Node 26.15.1/Vite 8.4.6; container frontend used Node 24. The project is intended for the developer's CPU laptop; no throughput/service-level benchmark is claimed.

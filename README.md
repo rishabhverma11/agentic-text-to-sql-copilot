@@ -6,7 +6,7 @@ Built with React/Vite, FastAPI, LangGraph, PostgreSQL/pgvector, Python BM25 and 
 
 ## Run from a new checkout
 
-Install Git and Docker Desktop with Linux containers (or Docker Engine with recent Compose v2, supporting !reset). The Docker-only path needs no host Python, Node, PostgreSQL or Ollama. Allow several GB for the 7B model and image downloads; CPU inference can take tens of seconds per call. See the measured environment/results in [the local submission report](docs/LOCAL_SUBMISSION_REPORT.md).
+Install Git and Docker Desktop with Linux containers (or Docker Engine with recent Compose v2, supporting !reset). The Docker-only path needs no host Python, Node, PostgreSQL or Ollama. Allow several GB for the 7B model and image downloads, and about 8 GB of Docker memory. CPU questions can take minutes. See the measured environment/results in [the local submission report](docs/LOCAL_SUBMISSION_REPORT.md).
 
 ```sh
 git clone YOUR_REPOSITORY_URL text-to-sql-copilot
