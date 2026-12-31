@@ -26,6 +26,7 @@ Complete implementation file list relative to the real source baseline 0134680. 
 | M | `agent/sql_validation.py` |
 | M | `agent/state.py` |
 | A | `compose.yaml` |
+| A | `compose.local.yaml` |
 | A | `docs/ARCHITECTURE.md` |
 | A | `docs/CHANGED_FILES.md` |
 | A | `docs/DEMO_SCRIPT.md` |
@@ -34,6 +35,7 @@ Complete implementation file list relative to the real source baseline 0134680. 
 | A | `docs/DEVELOPMENT_PROGRESS.md` |
 | A | `docs/EVALUATION_REPORT.md` |
 | A | `docs/MCP_TOOLS.md` |
+| A | `docs/LOCAL_SUBMISSION_REPORT.md` |
 | A | `docs/SECURITY.md` |
 | A | `docs/SECURITY_REVIEW.md` |
 | A | `docs/SUBMISSION_CHECKLIST.md` |
@@ -71,6 +73,8 @@ Complete implementation file list relative to the real source baseline 0134680. 
 | A | `scripts/00-roles.sh` |
 | A | `scripts/export_visible_history.py` |
 | A | `scripts/secret_scan.py` |
+| A | `scripts/setup_env.py` |
+| A | `scripts/pull-models.sh` |
 | A | `scripts/verify_browser.mjs` |
 | A | `scripts/verify_deployment.py` |
 | A | `sparse_schema.sql` |
@@ -82,6 +86,7 @@ Complete implementation file list relative to the real source baseline 0134680. 
 | A | `tests/test_llm.py` |
 | A | `tests/test_planning.py` |
 | A | `tests/test_retrieval.py` |
+| A | `tests/test_setup_env.py` |
 | A | `tests/test_workflow.py` |
 
 Use `git diff --stat 0134680 HEAD` and `git log --oneline` to inspect actual changes. This manifest is a report, not fabricated historical development.

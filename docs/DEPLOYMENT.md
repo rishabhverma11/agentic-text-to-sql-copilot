@@ -1,5 +1,20 @@
 # Deployment
 
+## Docker-only reviewer path
+
+For a new checkout, use the primary README commands:
+
+```sh
+docker compose --env-file .env.example --profile tools run --rm --no-deps setup
+docker compose -f compose.yaml -f compose.local.yaml up --build -d
+```
+
+Only Git and Docker/Compose are required on the host. setup creates private random .env values without overwriting a working file. The local override runs Ollama with a named model-cache volume, pulls the configured planning/embedding models, ingests the supplied approved knowledge, then starts the backend/frontend. PostgreSQL and Ollama have no host ports in this mode; only the localhost frontend port is published. Model setup and ingestion are one-shot jobs expected to exit 0. LEDGER_HTTP_PORT changes the default 8080 binding.
+
+This does not replace an existing installation. Keep its passwords/volumes and use its original native or host-Ollama workflow below. A changed environment value does not rotate existing PostgreSQL role passwords. For reviewer verification, always choose a separate checkout/Compose project and fresh volumes. See LOCAL_SUBMISSION_REPORT.md for the actual clean-start results and any unresolved limitations.
+
+The first start requires network access and several GB of downloads/storage. CPU inference and model switching can be slow. Ollama is limited to one concurrent request/loaded model in the override to bound local memory use. GPU configuration is optional and has not been added. Inspect `docker compose -f compose.yaml -f compose.local.yaml logs --tail 50 model-setup ingest backend` if startup fails; do not bypass ingestion or approval to make the UI appear ready.
+
 ## 1. Windows local development
 
 Requirements: Python 3.12, Node 24+, Docker Desktop and Ollama. Existing working databases, URLs and volumes should be preserved. No administrative database URL is needed by the API. `SOURCE_DATABASE_URL` is a reader connection; `EXECUTION_DATABASE_URL` can explicitly select a separate reader. Knowledge uses independent ingest/search credentials.
