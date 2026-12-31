@@ -5,6 +5,13 @@ data/
 .pytest_cache/
 *.pyc
 *.log
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
 .env.*
 !.env.example
 config/users.json

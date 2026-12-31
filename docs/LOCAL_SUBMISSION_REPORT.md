@@ -11,11 +11,14 @@ Date: 2026-12-31. This report records the current review separately from earlier
 | Frontend: npm run build; npm run lint | Both exited 0. |
 | Combined Docker configuration | docker compose --env-file .env.example -f compose.yaml -f compose.local.yaml config --quiet exited 0. |
 | Fresh native Ollama test group, before correction | 3 failed, 4 passed, 63 deselected, 215.10 seconds. Monetary-value questions were incorrectly classified as knowledge queries (two business cases and the initial follow-up case). No SQL executed for those failures. |
+| Corrected native Ollama group: LEDGER_RUN_OLLAMA=1; python -m pytest -q -m ollama --tb=short --junitxml=artifacts/local-review-ollama-corrected.xml | 8 passed, 63 deselected, 494.84 seconds. All five business values, follow-up/preferences, injection and explicit knowledge routing passed. |
+| Dependency audits | pip-audit and npm audit reported zero known vulnerabilities. |
+| Source/history secret scan before final documentation | 111 candidate files / 267 Git objects, zero findings. Scanning is limited and does not replace manual privacy review. |
 | Clean-checkout Docker/model/bootstrap test | NOT VERIFIED yet; official model-server image download and test preparation in progress. |
 
 Raw run artifacts stay in ignored artifacts/. Final counts and any corrections will be recorded after execution, not predicted.
 
-The confirmed intent bug was corrected by distinguishing metric-value requests from explicit definition/meaning/formula/schema questions in the existing classifier prompt. This does not hardcode business answers or bypass validation. An additional real definition-routing regression is included; corrected real-model results remain pending until the rerun completes.
+The confirmed intent bug was corrected by distinguishing metric-value requests from explicit definition/meaning/formula/schema questions in the existing classifier prompt. This does not hardcode business answers or bypass validation. The additional real definition-routing regression and the complete corrected model group passed. Across three recorded passing groups, 71 distinct tests passed (60 core/database, three bootstrap and eight real-model); this is not a claim that a single 71-test command was run. The earlier failed run is retained above.
 
 ## Changes under review
 

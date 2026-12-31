@@ -31,3 +31,9 @@ The developer has yet to confirm a complete manual source review, public-release
 - Python BM25 and RRF are deterministic retrieval methods; SQL compilation, SQLGlot validation, human approval checks, database execution and simple answer formatting are deterministic Python/SQL.
 
 No OpenAI runtime API, paid model API, external MCP runtime agent or autonomous multi-agent system was added. The host-provided OpenAI Docs skill was actually used for configuration guidance; it is a managed generic skill, not an invented repository-specific extension. Host command/file and documentation tools are development assistance, not LedgerAI runtime integrations. All reported metrics are from actual runs; skipped checks are identified separately.
+
+## Local-reviewer preparation on 2026-12-31
+
+The user requested a simpler clone-and-run path without mandatory cloud hosting. Codex retained the existing application and added an optional Compose override that runs the existing Ollama service locally, downloads/caches models, and completes approved ingestion before backend startup. A standard-library setup helper creates independent private credentials without overwriting .env. README was shortened around that path; no host Python/Node/Ollama is needed for normal Docker use. Existing native/host workflows remain available.
+
+A fresh real-model run found three classification failures: monetary revenue-value questions were routed to glossary answers. The classifier instructions were clarified, and an actual definition-routing regression was added. The corrected eight-test model run passed; the failed run is preserved. Core/database tests and bootstrap privacy/preservation tests also passed. LOCAL_SUBMISSION_REPORT.md records the exact commands, actual counts and ongoing clean-checkout verification. This is AI-assisted work subject to developer review, not evidence of human authorship or completed public-release approval.

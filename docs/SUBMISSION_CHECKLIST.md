@@ -1,5 +1,7 @@
 # Damco submission checklist
 
+Latest local-reviewer preparation: see [LOCAL_SUBMISSION_REPORT.md](LOCAL_SUBMISSION_REPORT.md) for the 2026-12-31 Docker-only startup changes, newly discovered/corrected classifier failure and current test/clean-checkout results. The tables below retain the earlier audit evidence and outstanding manual requirements; they are not substituted for the latest run.
+
 Audit execution: 2026-12-30. Report finalized: 2026-12-31. Overall submission status: **BLOCKED**. The bounded local application checks passed, but earlier AI history, developer review/attribution, public-release privacy approval and demonstration recording remain incomplete. This report does not declare the project ready.
 
 PASSED means the stated scope has actual evidence. FAILED means a confirmed unresolved failure. BLOCKED means a required action depends on the developer/external evidence. NOT VERIFIED means sufficient evidence was not obtained. Skipped/deselected tests are never passes. Command IDs C1-C12 below refer to the exact commands and real results in [EVALUATION_REPORT.md](EVALUATION_REPORT.md#final-submission-audit-rerun).
