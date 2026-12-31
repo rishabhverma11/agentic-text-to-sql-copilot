@@ -20,21 +20,23 @@ def verify(browser=False):
     artifacts = ROOT / "artifacts"
     artifacts.mkdir(exist_ok=True)
     override = artifacts / f"{project}.yaml"
-    override.write_text("""services:
+    override.write_text(f"""services:
   postgres:
     ports: !reset []
   backend:
-    image: ledgerai-backend:latest
+    image: {project}-backend:verify
   ingest:
-    image: ledgerai-backend:latest
+    image: {project}-backend:verify
   frontend:
-    image: ledgerai-frontend:latest
+    image: {project}-frontend:verify
     ports: !override ["127.0.0.1::8080"]
 """)
     command = ["docker", "compose", "--project-name", project, "--env-file", str(ROOT / ".env.example"), "-f", str(ROOT / "compose.yaml"), "-f", str(override)]
     def compose(*args, capture=False):
         return subprocess.run([*command, *args], cwd=ROOT, check=True, text=True, capture_output=capture)
     try:
+        # Build this checkout, never silently reuse another project's images.
+        compose("build", "backend", "frontend")
         compose("up", "-d", "--no-build", "--wait", "postgres", "backend", "frontend")
         # Rerun every initializer: no role replacement or seed duplication.
         compose("exec", "-T", "postgres", "sh", "/docker-entrypoint-initdb.d/00-roles.sh")
