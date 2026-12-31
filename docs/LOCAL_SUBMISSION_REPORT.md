@@ -10,10 +10,12 @@ Date: 2026-12-31. This report records the current review separately from earlier
 | Environment bootstrap: python -m pytest -q tests/test_setup_env.py --tb=short --junitxml=artifacts/local-review-setup.xml | 3 passed, 1.07 seconds. Independent URL-safe values, no credential output, existing-file preservation and incomplete-template refusal verified. |
 | Frontend: npm run build; npm run lint | Both exited 0. |
 | Combined Docker configuration | docker compose --env-file .env.example -f compose.yaml -f compose.local.yaml config --quiet exited 0. |
-| Fresh native Ollama test group | Running; a failure has been observed. Final result/diagnosis pending. Earlier passes are not substituted for this run. |
+| Fresh native Ollama test group, before correction | 3 failed, 4 passed, 63 deselected, 215.10 seconds. Monetary-value questions were incorrectly classified as knowledge queries (two business cases and the initial follow-up case). No SQL executed for those failures. |
 | Clean-checkout Docker/model/bootstrap test | NOT VERIFIED yet; official model-server image download and test preparation in progress. |
 
 Raw run artifacts stay in ignored artifacts/. Final counts and any corrections will be recorded after execution, not predicted.
+
+The confirmed intent bug was corrected by distinguishing metric-value requests from explicit definition/meaning/formula/schema questions in the existing classifier prompt. This does not hardcode business answers or bypass validation. An additional real definition-routing regression is included; corrected real-model results remain pending until the rerun completes.
 
 ## Changes under review
 

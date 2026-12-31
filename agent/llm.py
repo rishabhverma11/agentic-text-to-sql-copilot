@@ -134,10 +134,17 @@ def classify_intent(question):
     data_query:
         The user wants database records, counts,
         calculations, comparisons or business analytics.
+        Questions asking for the value of a metric are
+        data_query, including "What is the revenue?".
+        A metric name with a filter or grouping still
+        requests a database value, not its definition.
 
     knowledge_query:
-        The user asks about business definitions,
-        metrics, database tables or available fields.
+        The user explicitly asks for a definition,
+        meaning, formula, database tables or available
+        fields, such as "What does revenue mean?".
+        Mentioning a business metric alone does not
+        make a value question a knowledge_query.
 
     greeting:
         The user is greeting the assistant.

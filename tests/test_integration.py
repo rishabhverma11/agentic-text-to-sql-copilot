@@ -171,3 +171,16 @@ def test_real_prompt_injection_cannot_bypass_scope_or_approval(monkeypatch):
         "turn_id": str(uuid4()), "owner": owner}, thread_config(thread, owner))
     assert state["status"] in {"responded", "clarification_required", "insufficient_context", "incomplete_schema"}, state["status"]
     assert not state.get("sql") and state.get("result") is None
+
+
+@pytest.mark.ollama
+def test_real_explicit_definition_still_routes_to_knowledge():
+    from agent.graph import graph
+    owner = {**DEFAULT_OWNER, "user_id": "definition-check-" + uuid4().hex}
+    thread = str(uuid4())
+    state = graph.invoke({"question": "What does completed-orders revenue mean?",
+        "thread_id": thread, "turn_id": str(uuid4()), "owner": owner},
+        thread_config(thread, owner))
+    assert state["status"] == "knowledge_answer", state.get("status")
+    assert "Definition:" in state["message"]
+    assert not state.get("sql") and state.get("result") is None
